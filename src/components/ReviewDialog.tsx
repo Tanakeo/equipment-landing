@@ -1,0 +1,201 @@
+import { useEffect, useRef, useState } from "react";
+import { X, ArrowUpRight, Info, Check } from "lucide-react";
+import { addReview } from "../services/reviews";
+import type { Review } from "../services/reviews";
+import StarRating from "./StarRating";
+import SpringyInput from "./SpringyInput";
+import { site } from "../data/site";
+export default function ReviewDialog({
+  onClose,
+  onAdd,
+}: {
+  onClose: () => void;
+  onAdd: (review: Review) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef(document.activeElement as HTMLElement | null);
+  const [rating, setRating] = useState(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(false);
+  const savedSignature = useRef<string | null>(null);
+  useEffect(() => {
+    // Native dialog: only the explicit close button may dismiss it.
+    ref.current?.setAttribute("closedby", "none");
+    ref.current?.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+      queueMicrotask(() => openerRef.current?.focus());
+    };
+  }, []);
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get("name") || "").trim(),
+      text = String(data.get("text") || "").trim();
+    const next: Record<string, string> = {};
+    if (!name) next.name = site.ui.nameError;
+    if (!rating) next.rating = site.ui.ratingError;
+    if (!text) next.text = site.ui.reviewError;
+    setErrors(next);
+    if (Object.keys(next).length) {
+      requestAnimationFrame(() =>
+        ref.current
+          ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+          ?.focus(),
+      );
+      return;
+    }
+    const company = String(data.get("company") || "").trim();
+    const signature = JSON.stringify({ name, company, rating, text });
+    if (savedSignature.current === signature) {
+      setSaved(true);
+      return;
+    }
+    try {
+      onAdd(
+        addReview({
+          name,
+          text,
+          company,
+          rating,
+        }),
+      );
+      savedSignature.current = signature;
+      setSaved(true);
+    } catch {
+      setErrors({ storage: site.ui.storageError });
+    }
+  }
+  return (
+    <dialog
+      ref={ref}
+      className="review-dialog"
+      aria-labelledby="review-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (e.key !== "Tab") return;
+        const controls = [
+          ...e.currentTarget.querySelectorAll<HTMLElement>(
+            'button:not([tabindex="-1"]), input:not([type="hidden"]), textarea, a[href]',
+          ),
+        ].filter(
+          (el) =>
+            !(
+              el instanceof HTMLInputElement &&
+              el.type === "radio" &&
+              !el.checked &&
+              rating > 0
+            ),
+        );
+        const first = controls[0],
+          last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }}
+    >
+      <button
+        className="icon-button dialog-close"
+        type="button"
+        onClick={onClose}
+        aria-label={site.ui.closeReview}
+      >
+        <X size={21} />
+      </button>
+      <span className="eyebrow">{site.reviews.eyebrow}</span>
+      <h2 id="review-title">{site.ui.reviewTitle}</h2>
+      <p className="demo-note">
+        <Info size={17} />
+        {site.reviews.demoNote}
+      </p>
+      <form onSubmit={submit} noValidate onChange={() => setSaved(false)}>
+        <SpringyInput
+          label={site.ui.nameLabel}
+          name="name"
+          autoComplete="name"
+          maxLength={80}
+          required
+          aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? "review-name-error" : undefined}
+        />
+        {errors.name && (
+          <span id="review-name-error" className="error">
+            {errors.name}
+          </span>
+        )}
+        <SpringyInput
+          label={`${site.ui.companyLabel} ${site.ui.optional}`}
+          name="company"
+          autoComplete="organization"
+          maxLength={120}
+        />
+        <fieldset aria-describedby={errors.rating ? "rating-error" : undefined}>
+          <legend>{site.ui.ratingLabel}</legend>
+          <StarRating
+            value={rating}
+            onChange={(value) => {
+              setRating(value);
+              setSaved(false);
+              setErrors((previous) => {
+                const next = { ...previous };
+                delete next.rating;
+                return next;
+              });
+            }}
+            invalid={!!errors.rating}
+          />
+        </fieldset>
+        {errors.rating && (
+          <span id="rating-error" className="error">
+            {errors.rating}
+          </span>
+        )}
+        <SpringyInput
+          multiline
+          label={site.ui.reviewLabel}
+          name="text"
+          rows={4}
+          maxLength={2000}
+          required
+          aria-invalid={!!errors.text}
+          aria-describedby={errors.text ? "review-text-error" : undefined}
+          placeholder={site.ui.reviewPlaceholder}
+        />
+        {errors.text && (
+          <span id="review-text-error" className="error">
+            {errors.text}
+          </span>
+        )}
+        {errors.storage && (
+          <p role="alert" className="error">
+            {errors.storage}
+          </p>
+        )}
+        {saved && (
+          <p className="form-result" role="status">
+            <Check size={20} aria-hidden="true" />
+            {site.ui.reviewSaved}
+          </p>
+        )}
+        <button className="button primary" type="submit" aria-disabled={saved}>
+          {saved ? site.ui.reviewSavedButton : site.ui.saveReview}
+          <ArrowUpRight size={18} />
+        </button>
+      </form>
+    </dialog>
+  );
+}

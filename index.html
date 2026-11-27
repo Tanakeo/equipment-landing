@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3f6fc" />
+    <meta
+      name="description"
+      content="Подбор и поставка производственного оборудования из Китая в Казахстан. Подготовка проектов к участию в государственных грантах."
+    />
+    <link
+      rel="preload"
+      href="/fonts/InterVariable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Название компании — оборудование для вашего производства</title>
+    <style>
+      html {
+        background: #f3f6fc;
+        color: #242936;
+      }
+      html[data-theme="dark"] {
+        background: #181d2a;
+        color: #edf0fa;
+      }
+    </style>
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("equipment-theme") === "dark" ? "dark" : "light";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
