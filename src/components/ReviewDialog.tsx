@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, Info, Check } from "lucide-react";
+import { X, Check } from "lucide-react";
 import { addReview } from "../services/reviews";
 import type { Review } from "../services/reviews";
 import StarRating from "./StarRating";
@@ -70,6 +70,7 @@ export default function ReviewDialog({
       ref={ref}
       className="review-dialog"
       aria-labelledby="review-title"
+      aria-describedby="review-storage-note"
       onCancel={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -113,87 +114,115 @@ export default function ReviewDialog({
       >
         <X size={21} />
       </button>
-      <span className="eyebrow">{site.reviews.eyebrow}</span>
-      <h2 id="review-title">{site.ui.reviewTitle}</h2>
-      <p className="demo-note">
-        <Info size={17} />
-        {site.reviews.demoNote}
-      </p>
-      <form onSubmit={submit} noValidate onChange={() => setSaved(false)}>
-        <SpringyInput
-          label={site.ui.nameLabel}
-          name="name"
-          autoComplete="name"
-          maxLength={80}
-          required
-          aria-invalid={!!errors.name}
-          aria-describedby={errors.name ? "review-name-error" : undefined}
-        />
-        {errors.name && (
-          <span id="review-name-error" className="error">
-            {errors.name}
-          </span>
-        )}
-        <SpringyInput
-          label={`${site.ui.companyLabel} ${site.ui.optional}`}
-          name="company"
-          autoComplete="organization"
-          maxLength={120}
-        />
-        <fieldset aria-describedby={errors.rating ? "rating-error" : undefined}>
-          <legend>{site.ui.ratingLabel}</legend>
-          <StarRating
-            value={rating}
-            onChange={(value) => {
-              setRating(value);
-              setSaved(false);
-              setErrors((previous) => {
-                const next = { ...previous };
-                delete next.rating;
-                return next;
-              });
-            }}
-            invalid={!!errors.rating}
+      <form
+        className="review-layout"
+        onSubmit={submit}
+        noValidate
+        onChange={() => setSaved(false)}
+      >
+        <div className="review-context">
+          <p className="eyebrow">{site.reviews.eyebrow}</p>
+          <p className="review-context-title">{site.ui.reviewIntroTitle}</p>
+          <p className="review-context-copy">{site.ui.reviewIntroText}</p>
+          <fieldset
+            className="review-rating"
+            aria-describedby={errors.rating ? "rating-error" : undefined}
+          >
+            <legend>{site.ui.ratingLabel}</legend>
+            <StarRating
+              value={rating}
+              onChange={(value) => {
+                setRating(value);
+                setSaved(false);
+                setErrors((previous) => {
+                  const next = { ...previous };
+                  delete next.rating;
+                  return next;
+                });
+              }}
+              invalid={!!errors.rating}
+            />
+          </fieldset>
+          {errors.rating && (
+            <span id="rating-error" className="error">
+              {errors.rating}
+            </span>
+          )}
+        </div>
+        <div className="review-editor">
+          <h2 id="review-title">{site.ui.reviewTitle}</h2>
+          <div className="review-author-row">
+            <div>
+              <SpringyInput
+                label={site.ui.nameLabel}
+                name="name"
+                autoComplete="name"
+                placeholder={site.ui.reviewNamePlaceholder}
+                maxLength={80}
+                required
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? "review-name-error" : undefined}
+              />
+              {errors.name && (
+                <span id="review-name-error" className="error">
+                  {errors.name}
+                </span>
+              )}
+            </div>
+            <div>
+              <SpringyInput
+                label={
+                  <>
+                    {site.ui.companyLabel}
+                    <span className="review-optional"> · необязательно</span>
+                  </>
+                }
+                name="company"
+                autoComplete="organization"
+                placeholder={site.ui.companyLabel}
+                maxLength={120}
+              />
+            </div>
+          </div>
+          <div className="review-message">
+            <SpringyInput
+              multiline
+              label={site.ui.reviewLabel}
+              name="text"
+              rows={4}
+              maxLength={2000}
+              required
+              aria-invalid={!!errors.text}
+              aria-describedby={errors.text ? "review-text-error" : undefined}
+              placeholder={site.ui.reviewPlaceholder}
+            />
+            {errors.text && (
+              <span id="review-text-error" className="error">
+                {errors.text}
+              </span>
+            )}
+          </div>
+          <p className="review-storage-note" id="review-storage-note">
+            {site.reviews.demoNote}.
+          </p>
+          {errors.storage && (
+            <p role="alert" className="error">
+              {errors.storage}
+            </p>
+          )}
+          <LoadingSuccessButton
+            phase={feedback.phase}
+            label={site.ui.saveReview}
+            loadingLabel={site.ui.savingReview}
+            successLabel={site.ui.reviewSuccess}
           />
-        </fieldset>
-        {errors.rating && (
-          <span id="rating-error" className="error">
-            {errors.rating}
-          </span>
-        )}
-        <SpringyInput
-          multiline
-          label={site.ui.reviewLabel}
-          name="text"
-          rows={4}
-          maxLength={2000}
-          required
-          aria-invalid={!!errors.text}
-          aria-describedby={errors.text ? "review-text-error" : undefined}
-          placeholder={site.ui.reviewPlaceholder}
-        />
-        {errors.text && (
-          <span id="review-text-error" className="error">
-            {errors.text}
-          </span>
-        )}
-        {errors.storage && (
-          <p role="alert" className="error">
-            {errors.storage}
-          </p>
-        )}
-        <LoadingSuccessButton
-          phase={feedback.phase}
-          label={site.ui.saveReview}
-          loadingLabel={site.ui.savingReview}
-          successLabel={site.ui.reviewSuccess}
-        />
-        {saved && (
-          <p className="form-result" role="status">
-            <Check size={20} aria-hidden="true" />
-            {site.ui.reviewSaved}
-          </p>
-        )}
+          {saved && (
+            <p className="form-result" role="status">
+              <Check size={20} aria-hidden="true" />
+              {site.ui.reviewSaved}
+            </p>
+          )}
+        </div>
       </form>
     </dialog>
   );

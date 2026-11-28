@@ -1,0 +1,259 @@
+.review-dialog {
+  --review-max-height: calc(100dvh - 40px);
+  --rating-empty: transparent;
+  width: min(960px, calc(100% - 48px));
+  max-width: none;
+  max-height: var(--review-max-height);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface-raised);
+}
+.review-dialog .dialog-close {
+  z-index: 5;
+  top: 10px;
+  right: 10px;
+  color: var(--muted);
+}
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.33fr) minmax(0, 0.67fr);
+  max-height: calc(var(--review-max-height) - 2px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.review-context,
+.review-editor {
+  min-width: 0;
+}
+.review-context {
+  padding: 40px 34px;
+  background: var(--surface);
+}
+.review-context .eyebrow {
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+.review-context-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  white-space: pre-line;
+}
+.review-context-copy {
+  max-width: 28ch;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.review-dialog .review-rating {
+  margin: 40px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.review-dialog .review-rating legend {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.review-dialog .star-rating-stars {
+  gap: 2px;
+}
+.review-dialog .star-rating-button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.review-dialog .star-rating-button svg {
+  width: 32px;
+  height: 32px;
+}
+.review-dialog .star-rating-button path {
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.review-dialog .star-rating-label {
+  font-size: 14px;
+  margin-top: 2px;
+}
+.review-editor {
+  padding: 36px;
+}
+.review-dialog .review-editor h2 {
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 0 20px 24px 0;
+}
+.review-author-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.review-author-row > div {
+  min-width: 0;
+}
+.review-dialog .springy-field {
+  margin-top: 26px;
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+/* Keep Springy Input's native/mirror editing. Only the label stays above. */
+.review-dialog .springy-field .springy-label {
+  top: -26px;
+  left: 0;
+  max-width: 100%;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text);
+  transform: none !important;
+  pointer-events: auto;
+}
+.review-optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+.review-dialog .springy-field .springy-native {
+  height: 50px;
+  min-height: 50px;
+  padding: 13px 16px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.review-dialog .springy-native::placeholder {
+  opacity: 1;
+  font-size: 16px;
+}
+.review-message {
+  margin-top: 24px;
+  display: flow-root;
+}
+.review-dialog .springy-field--multiline .springy-native {
+  height: 148px;
+  min-height: 148px;
+  padding: 14px 16px;
+  resize: vertical;
+}
+.review-storage-note {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.review-editor .loading-success-slot {
+  margin-top: 18px;
+}
+.review-dialog .loading-success-slot .loading-success-button {
+  margin: 0;
+  font-size: 16px;
+}
+.review-editor .form-result {
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) and (min-width: 701px) {
+  .review-dialog {
+    width: calc(100% - 32px);
+  }
+  .review-layout {
+    grid-template-columns: minmax(264px, 0.36fr) minmax(0, 0.64fr);
+  }
+  .review-context {
+    padding: 36px 22px;
+  }
+  .review-context-title {
+    font-size: 25px;
+  }
+  .review-editor {
+    padding: 36px 24px 28px;
+  }
+  .review-author-row {
+    gap: 14px;
+  }
+  .review-dialog .springy-field .springy-label {
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .review-dialog {
+    --review-max-height: calc(100dvh - 24px);
+    width: calc(100% - 24px);
+    border-radius: 22px;
+  }
+  .review-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-context {
+    padding: 26px 24px 22px;
+  }
+  .review-context .eyebrow {
+    margin-bottom: 10px;
+    padding-right: 32px;
+  }
+  .review-context-title {
+    max-width: 22ch;
+    padding-right: 8px;
+    font-size: 23px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .review-context-copy {
+    display: none;
+  }
+  .review-dialog .review-rating {
+    margin-top: 18px;
+  }
+  .review-dialog .review-rating legend {
+    margin-bottom: 2px;
+  }
+  .review-dialog .star-rating {
+    margin-top: 2px;
+  }
+  .review-editor {
+    padding: 24px;
+  }
+  .review-dialog .review-editor h2 {
+    font-size: 24px;
+    margin-bottom: 22px;
+  }
+  .review-author-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .review-dialog .springy-field .springy-label {
+    font-size: 13px;
+  }
+  .review-message {
+    margin-top: 22px;
+  }
+  .review-dialog .springy-field--multiline .springy-native {
+    height: 128px;
+    min-height: 128px;
+  }
+  .review-storage-note {
+    font-size: 11px;
+    margin-top: 15px;
+  }
+  .review-editor .loading-success-slot {
+    margin-top: 15px;
+  }
+  .review-dialog .loading-success-slot .loading-success-button {
+    font-size: 14px;
+  }
+}
