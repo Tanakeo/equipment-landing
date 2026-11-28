@@ -9,7 +9,7 @@ export default function WeightWave({ text }: { text: string }) {
     if (reduced || !matchMedia("(pointer: fine)").matches) return;
     const heading = ref.current!,
       glyphs = [...heading.querySelectorAll<HTMLElement>(".weight-wave-glyph")];
-    const LIGHT = 300,
+    const LIGHT = 400,
       BOLD = 820,
       SPREAD = 0.13;
     let hover = false,
@@ -87,7 +87,7 @@ export default function WeightWave({ text }: { text: string }) {
       abort.abort();
       motion.dispose();
       glyphs.forEach((el) => {
-        el.style.fontWeight = "300";
+        el.style.fontWeight = "400";
       });
     };
   }, [text, reduced]);

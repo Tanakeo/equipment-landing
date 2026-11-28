@@ -3,15 +3,9 @@ import {
   ArrowUpRight,
   ArrowRight,
   ArrowDown,
-  Package,
-  Wheat,
-  Blocks,
-  FlaskConical,
-  Settings2,
   Check,
   Star,
   Plus,
-  Minus,
   Phone,
   MessageCircle,
   Mail,
@@ -21,7 +15,7 @@ import {
 } from "lucide-react";
 import { site } from "./data/site";
 import Lamp from "./components/Lamp";
-import DynamicMenu from "./components/DynamicMenu";
+import RubberDock from "./components/RubberDock";
 import WordRoll from "./components/WordRoll";
 import WeightWave from "./components/WeightWave";
 import ReviewDialog from "./components/ReviewDialog";
@@ -30,16 +24,13 @@ import type { Review } from "./services/reviews";
 import { submitInquiry } from "./services/inquiries";
 import ThemeToggle from "./components/ThemeToggle";
 import SpringyInput from "./components/SpringyInput";
+import EquipmentShowcase from "./components/EquipmentShowcase";
+import LoadingSuccessButton from "./components/LoadingSuccessButton";
+import FaqCarousel from "./components/FaqCarousel";
+import { useSubmissionFeedback } from "./hooks/useSubmissionFeedback";
 import { useTheme } from "./hooks/useTheme";
 import { MOBILE_QUERY, useMediaQuery } from "./hooks/useMediaQuery";
 
-const icons = {
-  package: Package,
-  wheat: Wheat,
-  blocks: Blocks,
-  flask: FlaskConical,
-  settings: Settings2,
-};
 const Arrow = () => (
   <ArrowUpRight size={18} strokeWidth={1.7} aria-hidden="true" />
 );
@@ -68,9 +59,11 @@ function Brand() {
 function InquiryForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState("");
-  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const feedback = useSubmissionFeedback();
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (feedback.busy.current) return;
     const form = e.currentTarget,
       data = new FormData(form);
     const name = String(data.get("name") || "").trim(),
@@ -88,20 +81,21 @@ function InquiryForm() {
     if (task.length < 10) next.task = site.ui.taskError;
     setErrors(next);
     setStatus("");
+    setFailed(false);
     if (Object.keys(next).length) {
       requestAnimationFrame(() =>
         form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
       );
       return;
     }
-    setPending(true);
-    try {
-      setStatus((await submitInquiry({ name, contact, task })).message);
-    } catch {
-      setStatus(site.ui.inquiryError);
-    } finally {
-      setPending(false);
-    }
+    await feedback.run(
+      () => submitInquiry({ name, contact, task }),
+      (result) => setStatus(result.message),
+      () => {
+        setFailed(true);
+        setStatus(site.ui.inquiryError);
+      },
+    );
   }
   return (
     <form className="inquiry-form" noValidate onSubmit={submit}>
@@ -164,17 +158,19 @@ function InquiryForm() {
           {errors.task}
         </span>
       )}
-      <button className="button primary" type="submit" disabled={pending}>
-        {pending ? site.ui.pending : site.ui.prepareInquiry}
-        <Arrow />
-      </button>
+      <LoadingSuccessButton
+        phase={feedback.phase}
+        label={site.ui.prepareInquiry}
+        loadingLabel={site.ui.pending}
+        successLabel={site.ui.inquiryPrepared}
+      />
       <p className="form-note">
         <Info size={15} />
         {site.contacts.demoNote}
       </p>
       {status && (
-        <p className="form-result" role="status">
-          <Check size={20} />
+        <p className="form-result" role={failed ? "alert" : "status"}>
+          {failed ? <Info size={20} /> : <Check size={20} />}
           {status}
         </p>
       )}
@@ -188,7 +184,6 @@ export default function App() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [reviews, setReviews] = useState<Review[]>(getReviews);
   const [reviewNotice, setReviewNotice] = useState("");
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   useEffect(() => {
     function storage(e: StorageEvent) {
       if (e.key === "equipment-reviews-v1") setReviews(getReviews());
@@ -197,7 +192,7 @@ export default function App() {
     return () => window.removeEventListener("storage", storage);
   }, []);
   const navigation = site.navigation.filter(
-    (n) => site.sections[n.id as keyof typeof site.sections],
+    (n) => n.id === "top" || site.sections[n.id as keyof typeof site.sections],
   );
   const contactLink = site.sections.contacts ? "#contacts" : "#top";
   return (
@@ -210,10 +205,10 @@ export default function App() {
           <Brand />
           <div className="header-actions">
             {mobile && <ThemeToggle theme={theme} onChange={changeTheme} />}
-            <DynamicMenu items={navigation} />
           </div>
         </div>
       </header>
+      <RubberDock items={navigation} blocked={dialogOpen} />
       <main id="main">
         <section id="top" className="hero container">
           {!mobile && <Lamp onChange={changeTheme} />}
@@ -286,54 +281,7 @@ export default function App() {
         </section>
 
         {site.sections.equipment && (
-          <section id="equipment" className="section equipment-section">
-            <div className="container">
-              <div className="section-heading">
-                <div>
-                  <p className="eyebrow">{site.equipment.eyebrow}</p>
-                  <h2>
-                    <Lines text={site.equipment.title} />
-                  </h2>
-                </div>
-                <p>{site.equipment.description}</p>
-              </div>
-              <div className="equipment-grid">
-                {site.equipment.items.map((item, i) => {
-                  const Icon = icons[item.icon as keyof typeof icons];
-                  return (
-                    <a
-                      key={item.title}
-                      className={`equipment-card equipment-card-${i}`}
-                      href={contactLink}
-                    >
-                      <div className="equipment-card-top">
-                        <Icon size={30} strokeWidth={1.3} />
-                        <span className="card-arrow">
-                          <Arrow />
-                        </span>
-                      </div>
-                      <div>
-                        <span className="card-tag">{item.tag}</span>
-                        <h3>{item.title}</h3>
-                        <p>{item.text}</p>
-                      </div>
-                    </a>
-                  );
-                })}
-                <div className="equipment-help">
-                  <span className="small-cross">+</span>
-                  <h3>
-                    <Lines text={site.ui.equipmentHelpTitle} />
-                  </h3>
-                  <p>{site.ui.equipmentHelpText}</p>
-                  <a className="text-link" href={contactLink}>
-                    {site.ui.discussTask}
-                    <Arrow />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </section>
+          <EquipmentShowcase contactHref={contactLink} />
         )}
 
         {site.sections.process && (
@@ -504,44 +452,8 @@ export default function App() {
         )}
 
         {site.sections.faq && (
-          <section id="faq" className="section container faq-section">
-            <div>
-              <p className="eyebrow">{site.faq.eyebrow}</p>
-              <h2>{site.faq.title}</h2>
-              <p className="faq-caption">
-                {site.ui.faqCaption}
-                <br />
-                <a className="text-link" href={contactLink}>
-                  {site.ui.discussPersonally}
-                  <Arrow />
-                </a>
-              </p>
-            </div>
-            <div className="faq-list">
-              {site.faq.items.map((item, i) => (
-                <article className="faq-item" key={i}>
-                  <h3>
-                    <button
-                      id={`faq-button-${i}`}
-                      aria-expanded={openFaq === i}
-                      aria-controls={`faq-panel-${i}`}
-                      onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    >
-                      {item.question}
-                      {openFaq === i ? <Minus size={20} /> : <Plus size={20} />}
-                    </button>
-                  </h3>
-                  <div
-                    id={`faq-panel-${i}`}
-                    role="region"
-                    aria-labelledby={`faq-button-${i}`}
-                    hidden={openFaq !== i}
-                  >
-                    <p>{item.answer}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
+          <section id="faq" className="section container faq-carousel-section">
+            <FaqCarousel />
           </section>
         )}
 
@@ -606,16 +518,6 @@ export default function App() {
             <Brand />
             <p>{site.footer.description}</p>
           </div>
-          <nav aria-label="Навигация в подвале">
-            {navigation.map((n) => (
-              <a key={n.id} href={`#${n.id}`}>
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <a className="back-top" href="#top" aria-label="Наверх">
-            <ArrowUpRight size={20} />
-          </a>
         </div>
         <div className="footer-bottom">
           <span>

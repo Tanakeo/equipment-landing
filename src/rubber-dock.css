@@ -1,0 +1,191 @@
+/* Scoped Rubber Dock geometry. The page keeps ownership of theme and scrolling. */
+.rubber-dock-shell {
+  --dock-surface: #fff;
+  --dock-muted: #68738a;
+  --dock-text: #343f56;
+  --dock-hover: #34426c;
+  --dock-indicator: #5263ad;
+  --dock-on-indicator: #fff;
+  --dock-edge: #d7dfed;
+  --dock-toggle-edge: #d7dfed;
+  --dock-focus: #5263ad;
+  --dock-current-text: #5263ad;
+  position: fixed;
+  z-index: 30;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+:root[data-theme="dark"] .rubber-dock-shell {
+  --dock-surface: #292c33;
+  --dock-muted: #b8becb;
+  --dock-text: #f2f4f8;
+  --dock-hover: #fff;
+  --dock-indicator: #f2f4f8;
+  --dock-on-indicator: #252932;
+  --dock-edge: #ffffff12;
+  --dock-toggle-edge: #ffffff24;
+  --dock-focus: #c2ccff;
+  --dock-current-text: #fff;
+}
+.rubber-dock {
+  width: 72px;
+  padding: 8px;
+  border-radius: 40px;
+  background: var(--dock-surface);
+  color: var(--dock-muted);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--dock-edge), 0 8px 28px #151b2d15;
+}
+.rubber-dock-track { position: relative; }
+.rubber-dock-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rubber-dock-links li { height: 56px; }
+.rubber-dock-links a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  width: 56px;
+  border-radius: 50%;
+}
+.rubber-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+.rubber-dock-links a:hover { color: var(--dock-hover); }
+.rubber-dock-links a:focus-visible {
+  outline: 2px solid var(--dock-focus);
+  outline-offset: 1px;
+}
+.rubber-dock-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--dock-indicator);
+  pointer-events: none;
+}
+.rubber-dock-inverse {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--dock-on-indicator);
+  pointer-events: none;
+  clip-path: inset(0 0 calc(100% - 56px) 0 round 28px);
+}
+.rubber-dock-inverse > div {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  flex-shrink: 0;
+}
+.rubber-dock-label {
+  position: absolute;
+  left: 72px;
+  padding: 9px 13px;
+  background: var(--dock-surface);
+  border-radius: 12px;
+  color: var(--dock-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-4px);
+  transition: opacity 140ms, transform 140ms, visibility 140ms;
+  pointer-events: none;
+}
+.rubber-dock-links a:is(:hover, :focus-visible) .rubber-dock-label {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(0);
+}
+.rubber-dock-toggle { display: none; }
+
+@media (min-width: 901px) and (min-height: 431px) {
+  /* Reserve space in the content, allowing section backgrounds to span the
+     entire page behind the dock, including the left edge. */
+  .container {
+    width: min(1248px, calc(100% - 104px - var(--page-gutter) * 2));
+    margin-left: max(
+      calc(104px + var(--page-gutter)),
+      calc((100% - 1248px + 104px) / 2)
+    );
+  }
+  .header { padding-left: 104px; }
+}
+@media (max-width: 900px), (max-height: 430px) {
+  .rubber-dock-shell {
+    top: auto;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: max(20px, env(safe-area-inset-left));
+    transform: none;
+  }
+  .rubber-dock-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 12px 17px;
+    border-radius: 999px;
+    border: 1px solid var(--dock-toggle-edge);
+    background: var(--dock-surface);
+    color: var(--dock-text);
+    box-shadow: 0 5px 24px #151b2d24;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .rubber-dock {
+    position: absolute;
+    left: 0;
+    bottom: 60px;
+    width: min(244px, calc(100vw - 40px));
+    max-height: calc(100dvh - 108px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dock-muted) transparent;
+    border-radius: 30px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 140ms, transform 140ms;
+  }
+  .rubber-dock-shell.is-open .rubber-dock {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .rubber-dock-links a { width: 100%; border-radius: 28px; }
+  .rubber-dock-label {
+    left: 64px;
+    padding: 0;
+    background: transparent;
+    opacity: 1;
+    visibility: inherit;
+    transform: none;
+    font-size: 14px;
+  }
+  .rubber-dock-links a[aria-current] .rubber-dock-label { color: var(--dock-current-text); font-weight: 600; }
+  .footer { padding-bottom: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rubber-dock, .rubber-dock-label { transition: none; }
+}

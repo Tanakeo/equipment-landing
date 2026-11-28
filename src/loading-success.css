@@ -1,0 +1,132 @@
+.loading-success-slot {
+  --submit-success: #34d17a;
+  position: relative;
+  width: 100%;
+  height: 56px;
+  margin-top: 23px;
+  display: flex;
+  justify-content: center;
+}
+.loading-success-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.loading-success-slot .loading-success-button {
+  --submit-success-mix: 0%;
+  --submit-base: var(--accent);
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  min-height: 56px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--submit-success) var(--submit-success-mix),
+    var(--submit-base)
+  );
+  transition: box-shadow 0.18s;
+}
+.loading-success-button[data-phase="idle"]:hover {
+  --submit-base: var(--accent-hover);
+}
+.loading-success-button[aria-disabled="true"] {
+  cursor: default;
+}
+.loading-success-label,
+.loading-success-done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.loading-success-label {
+  justify-content: space-between;
+  padding: 0 23px;
+  gap: 12px;
+}
+.loading-success-label svg {
+  flex-shrink: 0;
+}
+.loading-success-done {
+  justify-content: center;
+  color: #04140a;
+  opacity: 0;
+}
+.loading-success-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.loading-success-content svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.loading-success-tick {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+}
+.loading-success-spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  opacity: 0;
+  pointer-events: none;
+}
+.loading-success-spinner i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 10%,
+    var(--on-accent) 85%,
+    transparent 85%
+  );
+  mask: radial-gradient(circle closest-side, transparent 68%, #000 72%);
+}
+.loading-success-button[data-phase="loading"] .loading-success-spinner i {
+  animation: loading-success-spin 0.714286s linear infinite;
+}
+@keyframes loading-success-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-success-slot .loading-success-button {
+    width: 100% !important;
+  }
+  .loading-success-label,
+  .loading-success-done,
+  .loading-success-spinner {
+    transform: none !important;
+  }
+  .loading-success-button[data-phase="loading"] .loading-success-spinner i {
+    animation: none;
+  }
+}

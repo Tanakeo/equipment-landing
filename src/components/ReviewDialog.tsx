@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { X, ArrowUpRight, Info, Check } from "lucide-react";
+import { X, Info, Check } from "lucide-react";
 import { addReview } from "../services/reviews";
 import type { Review } from "../services/reviews";
 import StarRating from "./StarRating";
 import SpringyInput from "./SpringyInput";
 import { site } from "../data/site";
+import LoadingSuccessButton from "./LoadingSuccessButton";
+import { useSubmissionFeedback } from "../hooks/useSubmissionFeedback";
 export default function ReviewDialog({
   onClose,
   onAdd,
@@ -17,6 +19,7 @@ export default function ReviewDialog({
   const [rating, setRating] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
+  const feedback = useSubmissionFeedback();
   const savedSignature = useRef<string | null>(null);
   useEffect(() => {
     // Native dialog: only the explicit close button may dismiss it.
@@ -31,6 +34,7 @@ export default function ReviewDialog({
   }, []);
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (feedback.busy.current) return;
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name") || "").trim(),
       text = String(data.get("text") || "").trim();
@@ -49,24 +53,17 @@ export default function ReviewDialog({
     }
     const company = String(data.get("company") || "").trim();
     const signature = JSON.stringify({ name, company, rating, text });
-    if (savedSignature.current === signature) {
-      setSaved(true);
-      return;
-    }
-    try {
-      onAdd(
-        addReview({
-          name,
-          text,
-          company,
-          rating,
-        }),
-      );
-      savedSignature.current = signature;
-      setSaved(true);
-    } catch {
-      setErrors({ storage: site.ui.storageError });
-    }
+    setSaved(false);
+    void feedback.run(
+      () => {
+        if (savedSignature.current === signature) return;
+        const review = addReview({ name, text, company, rating });
+        savedSignature.current = signature;
+        onAdd(review);
+      },
+      () => setSaved(true),
+      () => setErrors({ storage: site.ui.storageError }),
+    );
   }
   return (
     <dialog
@@ -185,16 +182,18 @@ export default function ReviewDialog({
             {errors.storage}
           </p>
         )}
+        <LoadingSuccessButton
+          phase={feedback.phase}
+          label={site.ui.saveReview}
+          loadingLabel={site.ui.savingReview}
+          successLabel={site.ui.reviewSuccess}
+        />
         {saved && (
           <p className="form-result" role="status">
             <Check size={20} aria-hidden="true" />
             {site.ui.reviewSaved}
           </p>
         )}
-        <button className="button primary" type="submit" aria-disabled={saved}>
-          {saved ? site.ui.reviewSavedButton : site.ui.saveReview}
-          <ArrowUpRight size={18} />
-        </button>
       </form>
     </dialog>
   );

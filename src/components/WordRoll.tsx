@@ -8,9 +8,6 @@ export default function WordRoll() {
     host = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const words = site.hero.rollPhrases;
-  const longest = [...words, site.hero.rollFinal].reduce((a, b) =>
-    a.length > b.length ? a : b,
-  );
   useEffect(() => {
     const root = ref.current!,
       slot = host.current!;
@@ -94,7 +91,11 @@ export default function WordRoll() {
         {site.hero.rollLead}
       </span>
       <span className="word-roll-slot" aria-hidden="true">
-        <span className="word-roll-sizer">{longest}</span>
+        <span className="word-roll-sizer">
+          {[...words, site.hero.rollFinal].map((word) => (
+            <span key={word}>{word}</span>
+          ))}
+        </span>
         <span ref={host} className="word-roll-live" />
       </span>
     </p>
