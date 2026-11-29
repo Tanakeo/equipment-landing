@@ -11,6 +11,7 @@ import "./typography.css";
 import "./loading-success.css";
 import "./faq-carousel.css";
 import "./review-dialog.css";
+import "./process-tabs.css";
 import "./i18n/language-switcher.css";
 import "./i18n/language.css";
 ReactDOM.createRoot(document.getElementById("root")!).render(

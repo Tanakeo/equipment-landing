@@ -32,3 +32,8 @@
 :root:lang(zh) .review-dialog .review-context-title {
   white-space: pre-line;
 }
+:root:lang(zh) .process-tabs-heading h2,
+:root:lang(zh) .process-panel h3,
+:root:lang(zh) .process-tabs-note {
+  white-space: pre-line;
+}

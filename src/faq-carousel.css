@@ -2,8 +2,7 @@
   display: block;
 }
 .faq-carousel {
-  width: min(100%, 960px);
-  margin-inline: auto;
+  width: 100%;
 }
 .faq-carousel-heading {
   padding-bottom: 32px;

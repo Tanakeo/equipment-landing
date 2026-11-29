@@ -28,6 +28,7 @@ import SpringyInput from "./components/SpringyInput";
 import EquipmentShowcase from "./components/EquipmentShowcase";
 import LoadingSuccessButton from "./components/LoadingSuccessButton";
 import FaqCarousel from "./components/FaqCarousel";
+import ProcessTabs from "./components/ProcessTabs";
 import { useSubmissionFeedback } from "./hooks/useSubmissionFeedback";
 import { useTheme } from "./hooks/useTheme";
 import { MOBILE_QUERY, useMediaQuery } from "./hooks/useMediaQuery";
@@ -297,33 +298,7 @@ export default function App() {
           <EquipmentShowcase contactHref={contactLink} />
         )}
 
-        {site.sections.process && (
-          <section id="process" className="section container process-section">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">{site.process.eyebrow}</p>
-                <h2>
-                  <Lines text={site.process.title} />
-                </h2>
-              </div>
-              <span className="section-side-note">
-                <Lines text={site.ui.processNote} />
-              </span>
-            </div>
-            <div className="process-grid">
-              {site.process.items.map((item, i) => (
-                <article className="process-step" key={i}>
-                  <div className="step-line">
-                    <span>0{i + 1}</span>
-                    {i < 3 && <ArrowRight size={19} />}
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
+        {site.sections.process && <ProcessTabs />}
 
         {site.sections.grants && (
           <section id="grants" className="container grants-wrap">

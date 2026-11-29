@@ -165,23 +165,32 @@ const en: SiteContent = {
   },
   process: {
     eyebrow: "HOW WE WORK",
-    title: "A clear path.\nAt every stage.",
+    title: "A clear process.\nAt every step.",
+    stageLabel: "Stage",
     items: [
       {
-        title: "We discuss your goals",
+        label: "Discussion",
+        title: "We discuss your\nproduction goals.",
         text: "We clarify what you plan to produce, your process requirements and your starting conditions.",
+        detail: "First, we discuss materials, output and premises. If you only have an idea, we can start there.",
       },
       {
-        title: "We select equipment",
+        label: "Selection",
+        title: "We select equipment\nto suit your needs.",
         text: "We review options from China and compare them against the needs of your production.",
+        detail: "We discuss specifications and configuration before agreeing on a suitable solution.",
       },
       {
-        title: "We agree on a solution",
+        label: "Agreement",
+        title: "We agree on the solution\nand delivery terms.",
         text: "We discuss specifications, configuration and terms, and finalise all agreements before delivery.",
+        detail: "We clarify the selected option before arranging equipment delivery.",
       },
       {
-        title: "We arrange delivery",
+        label: "Delivery",
+        title: "We arrange delivery\nto Kazakhstan.",
         text: "We agree on how the equipment will be delivered to Kazakhstan and stay in touch throughout the project.",
+        detail: "Delivery arrangements and terms are agreed for each project after the solution is confirmed.",
       },
     ],
   },
