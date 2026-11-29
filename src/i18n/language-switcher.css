@@ -1,220 +1,166 @@
-/* Меню выбора языка: цвета берутся из темы сайта. */
-.language-switcher {
+/* Spring Dropdown для выбора языка: цвета, шрифты и скругления сайта.
+   Высоту, прозрачность и смещения задаёт springDropdownMotion.ts. */
+.language-dropdown {
   position: relative;
   flex-shrink: 0;
+  width: 184px;
+  height: 44px;
 }
-.language-trigger {
+.dropdown-trigger {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
-  gap: 9px;
-  height: 44px;
-  padding: 0 13px 0 6px;
+  gap: 8px;
+  padding: 0 11px 0 8px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   background: var(--surface-raised);
   color: var(--text);
-  font: 500 14px/1.4 var(--font-body);
+  font: inherit;
   cursor: pointer;
-  transition:
-    border-color 160ms,
-    box-shadow 160ms;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
 }
-.language-trigger:hover,
-.is-open .language-trigger {
+.dropdown-trigger:hover {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
 }
-.language-mark {
+.dropdown-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dropdown-value {
+  position: relative;
+  flex: 1;
+  height: 42px;
+  overflow: hidden;
+}
+.dropdown-slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  will-change: transform, opacity;
+}
+/* Второй слот скрыт до первого кадра анимации. */
+.dropdown-slot[aria-hidden="true"] {
+  opacity: 0;
+}
+.dropdown-mark {
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
   background: var(--accent-soft);
   color: var(--accent);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1;
 }
-.language-trigger .language-mark {
-  background: var(--accent);
-  color: var(--on-accent);
-  /* Значок пересоздаётся при смене языка и «переворачивается». */
-  animation: language-flip 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
+.dropdown-name {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
 }
-.language-chevron {
+.dropdown-chevron,
+.dropdown-tick {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dropdown-chevron {
   color: var(--muted);
-  transition: transform 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.is-open .language-chevron {
-  transform: rotate(180deg);
+  stroke-width: 2;
+  will-change: transform;
 }
 
-.language-panel {
+.dropdown-menu {
   position: absolute;
-  top: calc(100% + 12px);
+  top: 52px;
   right: 0;
-  width: 264px;
-  max-height: calc(100dvh - 84px);
-  overflow-y: auto;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 26px;
-  background: var(--surface-raised);
-  box-shadow: 0 20px 48px #151b2d26;
-  transform-origin: calc(100% - 36px) top;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-8px) scale(0.94);
-  transition:
-    opacity 140ms,
-    transform 180ms,
-    visibility 0s 180ms;
-}
-.is-open .language-panel {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  /* visibility включается сразу, чтобы пункт мог получить фокус. */
-  transition:
-    opacity 160ms,
-    transform 360ms cubic-bezier(0.25, 1.45, 0.45, 1),
-    visibility 0s;
-}
-.language-title {
-  margin: 0;
-  padding: 8px 12px 10px;
-  color: var(--subtle);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.09em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-.language-menu {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.language-highlight {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  width: 184px;
+  height: 0;
+  /* Внешний радиус = радиус строки + отступ. */
+  padding: 6px;
   border-radius: 20px;
-  background: var(--accent-soft);
-  pointer-events: none;
+  overflow: hidden;
+  background: var(--surface-raised);
+  /* Обводка тенью не меняет высоту, которую задаёт пружина. */
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 18px 40px #151b2d24;
+  transform-origin: 50% 0;
+  visibility: hidden;
+  will-change: transform, height, opacity;
 }
-.language-option {
+.dropdown-option {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-  height: 58px;
-  padding: 0 14px 0 10px;
-  border: 0;
-  border-radius: 20px;
-  background: transparent;
+  gap: 10px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--radius-small);
   color: var(--text);
-  text-align: left;
   cursor: pointer;
+  opacity: 0;
+  will-change: transform, opacity;
 }
-.is-open .language-option {
-  animation: language-enter 360ms cubic-bezier(0.25, 1.3, 0.5, 1) backwards;
-  animation-delay: calc(var(--order) * 45ms + 40ms);
+.dropdown-option .dropdown-name {
+  flex: 1;
 }
-.language-option:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.language-option .language-mark {
-  width: 38px;
-  height: 38px;
-  font-size: 14px;
-  transition:
-    transform 320ms cubic-bezier(0.3, 1.8, 0.5, 1),
-    background-color 160ms,
-    color 160ms;
-}
-.language-option.is-active .language-mark {
-  background: var(--surface-raised);
-  transform: rotate(-8deg) scale(1.07);
-}
-.language-option[aria-checked="true"] .language-mark {
+.dropdown-option[aria-selected="true"] .dropdown-mark {
   background: var(--accent);
   color: var(--on-accent);
 }
-.language-name {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-.language-name strong {
-  font-size: 15px;
-  font-weight: 550;
-  line-height: 1.35;
-}
-.language-name small {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.45;
-}
-.language-check {
-  flex-shrink: 0;
+.dropdown-tick {
   color: var(--accent);
+  stroke-width: 2.2;
+}
+.dropdown-tick path {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+}
+.dropdown-highlight {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  border-radius: var(--radius-small);
+  background: var(--accent-soft);
   opacity: 0;
+  pointer-events: none;
+  will-change: transform, height;
 }
-.language-option[aria-checked="true"] .language-check {
-  opacity: 1;
-}
-
-@keyframes language-enter {
-  from {
-    opacity: 0;
-    transform: translateX(14px);
-  }
-}
-@keyframes language-flip {
-  from {
-    transform: rotateY(90deg) scale(0.8);
-  }
+/* Значок остаётся виден поверх подсветки того же цвета. */
+.dropdown-option:not([aria-selected="true"]) .dropdown-mark {
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* На телефоне в кнопке остаются значок и стрелка. */
+/* На телефоне в кнопке остаются значок и стрелка, меню не сужается. */
 @media (max-width: 600px) {
-  .language-trigger {
-    gap: 5px;
-    padding-right: 9px;
+  .language-dropdown {
+    width: 68px;
   }
-  .language-current {
-    display: none;
+  .dropdown-trigger {
+    gap: 4px;
+    padding: 0 8px 0 7px;
   }
-  .language-panel {
-    width: min(248px, calc(100vw - 40px));
-  }
-}
-/* На самых узких экранах панели не хватает места слева от кнопки:
-   выравниваем её по правому краю кнопки темы (44 px + зазор 8 px). */
-@media (max-width: 360px) {
-  .language-panel {
-    right: -52px;
-    transform-origin: calc(100% - 84px) top;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .language-trigger .language-mark,
-  .is-open .language-option {
-    animation: none;
-  }
-  .language-chevron,
-  .language-option .language-mark,
-  .language-panel,
-  .is-open .language-panel {
-    transition: none;
+  .dropdown-slot .dropdown-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

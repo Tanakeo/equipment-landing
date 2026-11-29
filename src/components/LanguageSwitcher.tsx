@@ -1,214 +1,195 @@
-import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LOCALES, useLocale, useSite } from "../i18n";
 import type { Locale } from "../i18n";
-import { createMotion } from "../motion/spring";
+import { mountSpringDropdown, ROW } from "./springDropdownMotion";
 
 const codes = Object.keys(LOCALES) as Locale[];
 
+// Выбор языка на основе Spring Dropdown. Фокус остаётся на кнопке, а активную
+// строку сообщает aria-activedescendant.
 export default function LanguageSwitcher() {
   const { locale, setLocale } = useLocale();
   const site = useSite();
-  const [open, setOpen] = useState(false);
   const selected = codes.indexOf(locale);
-  // Пункт под указателем или в фокусе: за ним следует подсветка.
+  const [open, setOpen] = useState(false);
   const [active, setActive] = useState(selected);
+  // Два слота кнопки: старое значение уезжает, новое выкатывается.
+  const [value, setValue] = useState({ front: 0, slots: [locale, locale] });
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const options = useRef<(HTMLButtonElement | null)[]>([]);
-  const highlight = useRef<HTMLSpanElement>(null);
-  const move = useRef<((index: number, snap: boolean) => void) | null>(null);
-  const wasOpen = useRef(false);
+  const controller = useRef<ReturnType<typeof mountSpringDropdown> | null>(null);
+  const closeTimer = useRef(0);
 
-  // Как в боковой навигации: передний край подсветки быстрее заднего,
-  // поэтому при переходе она растягивается.
-  useEffect(() => {
-    const motion = createMotion(() => {
-      const element = highlight.current!;
-      element.style.transform = `translateY(${top.x}px)`;
-      element.style.height = `${Math.max(0, bottom.x - top.x)}px`;
-    });
-    const top = motion.spring(0, 640, 38);
-    const bottom = motion.spring(0, 640, 38);
-    move.current = (index, snap) => {
-      const option = options.current[index];
-      if (!option) return;
-      const nextTop = option.offsetTop;
-      const nextBottom = nextTop + option.offsetHeight;
-      const down = nextTop > top.t;
-      const [lead, trail] = down ? [bottom, top] : [top, bottom];
-      lead.k = 640;
-      lead.c = 38;
-      trail.k = 230;
-      trail.c = 22;
-      motion.set(top, nextTop);
-      motion.set(bottom, nextBottom);
-      if (snap) {
-        for (const spring of [top, bottom]) {
-          spring.x = spring.t;
-          spring.v = 0;
-        }
-      }
-    };
+  useLayoutEffect(() => {
+    const instance = mountSpringDropdown(root.current!, selected);
+    controller.current = instance;
     return () => {
-      move.current = null;
-      motion.dispose();
+      clearTimeout(closeTimer.current);
+      controller.current = null;
+      instance.dispose();
     };
+    // Монтируется один раз; дальнейший выбор приходит через эффекты ниже.
   }, []);
-  useEffect(() => {
-    // При открытии подсветка сразу стоит на выбранном языке.
-    move.current?.(active, !wasOpen.current);
-    wasOpen.current = open;
-  }, [active, open]);
+
+  if (value.slots[value.front] !== locale) {
+    const front = value.front ^ 1;
+    const slots = [...value.slots];
+    slots[front] = locale;
+    setValue({ front, slots });
+  }
+  useLayoutEffect(() => {
+    controller.current?.roll(value.front);
+  }, [value.front]);
+  useLayoutEffect(() => {
+    controller.current?.check(selected);
+  }, [selected]);
+  useLayoutEffect(() => {
+    controller.current?.setOpen(open);
+  }, [open]);
+  useLayoutEffect(() => {
+    if (open) controller.current?.hover(active);
+  }, [open, active]);
 
   useEffect(() => {
     if (!open) return;
-    const frame = requestAnimationFrame(() =>
-      options.current[selected]?.focus({ preventScroll: true }),
-    );
+    // Нажатие в любом другом месте закрывает меню.
     const outside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+      if (!root.current?.contains(event.target as Node)) hide();
     };
     document.addEventListener("pointerdown", outside);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener("pointerdown", outside);
-    };
-  }, [open, selected]);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
 
+  function hide() {
+    clearTimeout(closeTimer.current);
+    setOpen(false);
+  }
   function show() {
+    clearTimeout(closeTimer.current);
     setActive(selected);
     setOpen(true);
   }
-  function close() {
-    setOpen(false);
-    trigger.current?.focus({ preventScroll: true });
+  function select(index: number) {
+    setActive(index);
+    setLocale(codes[index]);
+    controller.current?.press(0.955);
+    clearTimeout(closeTimer.current);
+    // Пауза из оригинала: галочка успевает нарисоваться.
+    closeTimer.current = window.setTimeout(() => setOpen(false), 240);
   }
 
   return (
-    <div
-      ref={root}
-      className={`language-switcher${open ? " is-open" : ""}`}
-      onBlur={(event) => {
-        const next = event.relatedTarget as Node | null;
-        if (next && !event.currentTarget.contains(next)) setOpen(false);
-      }}
-      onKeyDown={(event) => {
-        if (open && event.key === "Escape") {
-          event.preventDefault();
-          close();
-        }
-      }}
-    >
+    <div ref={root} className="language-dropdown">
       <button
         ref={trigger}
         type="button"
-        className="language-trigger"
-        aria-label={`${site.ui.language}: ${LOCALES[locale].label}`}
-        aria-haspopup="menu"
+        className="dropdown-trigger"
+        role="combobox"
+        aria-label={site.ui.language}
+        aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls="language-menu"
-        onClick={() => (open ? close() : show())}
-        onKeyDown={(event) => {
-          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-          event.preventDefault();
-          if (open) options.current[selected]?.focus();
+        aria-controls="language-listbox"
+        aria-activedescendant={open ? `language-${codes[active]}` : undefined}
+        onClick={() => {
+          // Safari не фокусирует кнопку по клику, а клавиатуре нужен фокус.
+          trigger.current?.focus({ preventScroll: true });
+          controller.current?.press(0.965);
+          if (open) hide();
           else show();
         }}
-      >
-        <span className="language-mark" key={locale} aria-hidden="true">
-          {LOCALES[locale].mark}
-        </span>
-        <span className="language-current" lang={LOCALES[locale].htmlLang}>
-          {LOCALES[locale].label}
-        </span>
-        <ChevronDown
-          className="language-chevron"
-          size={15}
-          strokeWidth={1.8}
-          aria-hidden="true"
-        />
-      </button>
-      <div className="language-panel" inert={!open}>
-        <p className="language-title" aria-hidden="true">
-          {site.ui.language}
-        </p>
-        <div
-          id="language-menu"
-          className="language-menu"
-          role="menu"
-          aria-label={site.ui.language}
-          onPointerLeave={() => {
-            const focused = options.current.indexOf(
-              document.activeElement as HTMLButtonElement,
-            );
-            setActive(focused < 0 ? selected : focused);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Tab") {
-              // Фокус возвращается на кнопку, дальше Tab работает как обычно.
-              close();
-              return;
-            }
-            const index = options.current.indexOf(
-              document.activeElement as HTMLButtonElement,
-            );
-            let next: number;
-            if (event.key === "ArrowDown") next = (index + 1) % codes.length;
-            else if (event.key === "ArrowUp")
-              next = (index - 1 + codes.length) % codes.length;
-            else if (event.key === "Home") next = 0;
-            else if (event.key === "End") next = codes.length - 1;
-            else return;
+        onBlur={hide}
+        onKeyDown={(event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          const { key } = event;
+          if (key === "ArrowDown" || key === "ArrowUp") {
             event.preventDefault();
-            options.current[next]?.focus();
-          }}
-        >
-          <span
-            ref={highlight}
-            className="language-highlight"
-            aria-hidden="true"
-          />
-          {codes.map((code, index) => {
-            const item = LOCALES[code];
-            return (
-              <button
-                key={code}
-                ref={(element) => {
-                  options.current[index] = element;
-                }}
-                type="button"
-                role="menuitemradio"
-                aria-checked={code === locale}
-                aria-label={item.label}
-                lang={item.htmlLang}
-                tabIndex={-1}
-                className={`language-option${index === active ? " is-active" : ""}`}
-                style={{ "--order": index } as React.CSSProperties}
-                onPointerMove={() => setActive(index)}
-                onFocus={() => setActive(index)}
-                onClick={() => {
-                  setLocale(code);
-                  close();
-                }}
-              >
-                <span className="language-mark" aria-hidden="true">
-                  {item.mark}
-                </span>
-                <span className="language-name" aria-hidden="true">
-                  <strong>{item.label}</strong>
-                  <small>{item.greeting}</small>
-                </span>
-                <Check
-                  className="language-check"
-                  size={17}
-                  strokeWidth={2.2}
-                  aria-hidden="true"
-                />
-              </button>
-            );
-          })}
-        </div>
+            if (!open) show();
+            else
+              setActive((index) =>
+                Math.max(
+                  0,
+                  Math.min(
+                    codes.length - 1,
+                    index + (key === "ArrowDown" ? 1 : -1),
+                  ),
+                ),
+              );
+          } else if (!open) {
+            return;
+          } else if (key === "Home" || key === "End") {
+            event.preventDefault();
+            setActive(key === "Home" ? 0 : codes.length - 1);
+          } else if (key === "Enter" || key === " ") {
+            event.preventDefault();
+            select(active);
+          } else if (key === "Escape") {
+            event.preventDefault();
+            hide();
+          }
+        }}
+        // Firefox нажимает кнопку по отпусканию пробела.
+        onKeyUp={(event) => {
+          if (event.key === " " && open) event.preventDefault();
+        }}
+      >
+        <span className="dropdown-value">
+          {value.slots.map((code, slot) => (
+            <span
+              className="dropdown-slot"
+              key={slot}
+              aria-hidden={slot !== value.front}
+            >
+              <span className="dropdown-mark" aria-hidden="true">
+                {LOCALES[code].mark}
+              </span>
+              <span className="dropdown-name" lang={LOCALES[code].htmlLang}>
+                {LOCALES[code].label}
+              </span>
+            </span>
+          ))}
+        </span>
+        <svg className="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div
+        className="dropdown-menu"
+        id="language-listbox"
+        role="listbox"
+        aria-label={site.ui.language}
+        // Фокус не уходит с кнопки при нажатии на строку.
+        onPointerDown={(event) => event.preventDefault()}
+      >
+        <i className="dropdown-highlight" aria-hidden="true" />
+        {codes.map((code, index) => (
+          <div
+            className="dropdown-option"
+            key={code}
+            id={`language-${code}`}
+            role="option"
+            aria-selected={code === locale}
+            style={{ height: ROW }}
+            onPointerEnter={() => setActive(index)}
+            onPointerMove={() => setActive(index)}
+            onClick={() => {
+              if (open) select(index);
+            }}
+          >
+            <span className="dropdown-mark" aria-hidden="true">
+              {LOCALES[code].mark}
+            </span>
+            <span className="dropdown-name" lang={LOCALES[code].htmlLang}>
+              {LOCALES[code].label}
+            </span>
+            <svg
+              className="dropdown-tick"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </div>
+        ))}
       </div>
     </div>
   );

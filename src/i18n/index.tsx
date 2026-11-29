@@ -12,33 +12,29 @@ import en from "./locales/en";
 import zh from "./locales/zh";
 
 export const LOCALES = {
-  // mark и greeting показываются в меню языка на самом этом языке.
+  // mark — значок языка в меню выбора.
   ru: {
     content: ru,
     label: "Русский",
     mark: "Ру",
-    greeting: "Здравствуйте",
     htmlLang: "ru",
   },
   kk: {
     content: kk,
     label: "Қазақша",
     mark: "Қа",
-    greeting: "Сәлеметсіз бе",
     htmlLang: "kk",
   },
   en: {
     content: en,
     label: "English",
     mark: "En",
-    greeting: "Hello",
     htmlLang: "en",
   },
   zh: {
     content: zh,
     label: "中文",
     mark: "中",
-    greeting: "您好",
     htmlLang: "zh-Hans",
   },
 };

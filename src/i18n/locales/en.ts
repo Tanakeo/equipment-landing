@@ -3,18 +3,18 @@ import { contactDetails, images, sections } from "../shared";
 
 const en: SiteContent = {
   meta: {
-    title: "Company Name — equipment for your production",
+    title: "Company Name — industrial equipment for your business",
     description:
-      "Selection and delivery of industrial equipment from China to Kazakhstan. Help preparing projects to apply for government grants.",
+      "Selection and delivery of industrial equipment from China to Kazakhstan. Support in preparing projects for government grant programmes.",
   },
   name: "Company Name",
-  tagline: "Solutions for your production",
+  tagline: "Solutions for your manufacturing",
   ui: {
     ratingLabels: [
       "Select a rating",
       "Very poor",
       "Poor",
-      "Average",
+      "Fair",
       "Good",
       "Excellent",
     ],
@@ -47,7 +47,7 @@ const en: SiteContent = {
     pending: "Checking…",
     nameError: "Please enter your name.",
     contactError: "Please enter a valid phone number or email address.",
-    taskError: "Please describe your project in at least 10 characters.",
+    taskError: "Please describe your project (at least 10 characters).",
     inquiryError: "We couldn’t prepare your inquiry. Please try again.",
     reviewTitle: "Leave a review",
     reviewIntroTitle: "Your experience\nhelps us\ndo better.",
@@ -58,7 +58,7 @@ const en: SiteContent = {
     optional: "optional",
     language: "Site language",
     skipToContent: "Skip to content",
-    homeAria: (name: string) => `${name} — go to home`,
+    homeAria: (name: string) => `${name} — go to homepage`,
     reviewRatingAria: (rating: number) => `Rated ${rating} out of 5`,
     starAria: (rating: number, label: string) => `${rating} out of 5 — ${label}`,
     reviewStorageNote:
@@ -101,13 +101,13 @@ const en: SiteContent = {
     rollLead: "Equipment for",
     rollPhrases: [
       "food production",
-      "packaging plants",
-      "building materials",
+      "packaging production",
+      "building materials production",
     ],
-    rollFinal: "your production",
+    rollFinal: "your business",
     eyebrow: "FROM CHINA. FOR BUSINESSES IN KAZAKHSTAN.",
     title: "Industrial\nequipment\nfrom China to Kazakhstan",
-    subtitle: "Equipment selected and delivered to meet your business needs",
+    subtitle: "Equipment sourcing and delivery tailored to your business needs",
     image: images.hero,
     imageAlt: "Industrial equipment in a bright production workshop",
     caption: "From a production idea to the right equipment.",
@@ -115,7 +115,7 @@ const en: SiteContent = {
   },
   equipment: {
     eyebrow: "CATEGORIES",
-    title: "Every production\nneeds its own solution.",
+    title: "Every manufacturer\nneeds its own solution.",
     description:
       "From a single machine to a full production line. We start with your goals and select the right equipment.",
     items: [
@@ -124,7 +124,7 @@ const en: SiteContent = {
         image: images.packaging,
         imageAlt:
           "Illustration of a packaging machine with a conveyor and a roll of film",
-        text: "Equipment for making packaging, filling and packing processes.",
+        text: "Equipment for packaging manufacturing, filling and packing.",
         icon: "package",
         tag: "Packing and filling",
       },
@@ -135,13 +135,13 @@ const en: SiteContent = {
           "Illustration of a food processing unit with a stainless steel tank",
         text: "Solutions for processing raw materials and manufacturing food products.",
         icon: "wheat",
-        tag: "Processing and output",
+        tag: "Processing and production",
       },
       {
         title: "Building materials",
         image: images.materials,
         imageAlt: "Illustration of equipment for making concrete blocks",
-        text: "Equipment for producing construction materials and products.",
+        text: "Equipment for manufacturing building materials and construction products.",
         icon: "blocks",
         tag: "Materials and products",
       },
@@ -177,7 +177,7 @@ const en: SiteContent = {
       },
       {
         title: "We agree on a solution",
-        text: "We discuss specifications, configuration and terms, and put agreements on record before delivery.",
+        text: "We discuss specifications, configuration and terms, and finalise all agreements before delivery.",
       },
       {
         title: "We arrange delivery",
@@ -190,12 +190,12 @@ const en: SiteContent = {
     title: "Big plans\nstart with preparation.",
     text: "We help you prepare your project to apply for government grants. Let’s discuss your idea, your initial data and possible next steps.",
     note: "Eligibility terms depend on the programme. The organiser decides whether to grant support — approval is not guaranteed.",
-    button: "Discuss grant participation",
+    button: "Discuss grant opportunities",
   },
   about: {
     eyebrow: "ABOUT THE COMPANY",
     title: "First, we listen.\nThen we propose.",
-    text: "We build our work around business needs. We help you make sense of equipment options and reach a well-founded decision for your production.",
+    text: "We build our work around business needs. We help you make sense of equipment options and make an informed decision for your production.",
     second:
       "Clear agreements, attention to detail and open dialogue at every stage matter to us.",
     image: images.about,
@@ -244,7 +244,7 @@ const en: SiteContent = {
         question: "How does equipment selection begin?",
         questionLines: ["How does equipment", "selection begin?"],
         answer:
-          "We discuss your product, process requirements and starting conditions.\n\nIt helps to know your raw materials, target output and the dimensions of your premises. If you don’t have this information yet, we’ll start with your idea.",
+          "We discuss your product, process requirements and starting conditions.\n\nIt helps to know your raw materials, target output and the size and layout of your premises. If you don’t have this information yet, we’ll start with your idea.",
       },
       {
         topic: "From idea to production",
@@ -261,7 +261,7 @@ const en: SiteContent = {
         question: "What determines delivery cost and lead time?",
         questionLines: ["What determines delivery", "cost and lead time?"],
         answer:
-          "The type of equipment, its configuration, the manufacturer’s readiness and the agreed delivery terms.\n\nWe set specific terms after clarifying your requirements.",
+          "The type of equipment, its configuration, the manufacturer’s production schedule and the agreed delivery terms.\n\nWe set specific terms after clarifying your requirements.",
       },
       {
         topic: "Grant preparation",
