@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Home, Package, Route, Sprout, Star, MessageCircle, Menu, X } from "lucide-react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useScrollSpy } from "../hooks/useScrollSpy";
+import { useSite } from "../i18n";
 import { createRubberDockMotion } from "./rubberDockMotion";
 
 type Item = { id: string; label: string };
 const icons = { top: Home, equipment: Package, process: Route, grants: Sprout, reviews: Star, contacts: MessageCircle };
 
 export default function RubberDock({ items, blocked }: { items: Item[]; blocked: boolean }) {
+  const site = useSite();
   const compact = useMediaQuery("(max-width: 900px), (max-height: 430px)");
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -82,16 +84,16 @@ export default function RubberDock({ items, blocked }: { items: Item[]; blocked:
         if (compact && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
       }}>
       <button ref={toggle} type="button" className="rubber-dock-toggle"
-        aria-label={expanded ? "Закрыть навигацию" : "Открыть навигацию"}
+        aria-label={expanded ? site.ui.closeNavigation : site.ui.openNavigation}
         aria-expanded={compact && expanded} aria-controls="rubber-dock-nav"
         onClick={() => {
           cancelAnimationFrame(focusFrame.current);
           setOpen((value) => !value);
         }}>
         {open ? <X size={22} strokeWidth={1.7} aria-hidden="true" /> : <Menu size={22} strokeWidth={1.7} aria-hidden="true" />}
-        <span>Разделы</span>
+        <span>{site.ui.sectionsButton}</span>
       </button>
-      <nav ref={nav} id="rubber-dock-nav" className="rubber-dock" aria-label="Основная навигация"
+      <nav ref={nav} id="rubber-dock-nav" className="rubber-dock" aria-label={site.ui.mainNavigation}
         aria-hidden={!expanded || blocked} inert={!expanded || blocked}
         onKeyDown={(event) => {
           if (event.altKey || event.ctrlKey || event.metaKey) return;

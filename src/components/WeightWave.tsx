@@ -5,6 +5,8 @@ import { useReducedMotion } from "../motion/useReducedMotion";
 export default function WeightWave({ text }: { text: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const reduced = useReducedMotion();
+  const cjk = /[\u3400-\u9fff]/.test(text);
+  const words = text.split(cjk ? "" : " ");
   useEffect(() => {
     if (reduced || !matchMedia("(pointer: fine)").matches) return;
     const heading = ref.current!,
@@ -93,7 +95,7 @@ export default function WeightWave({ text }: { text: string }) {
   }, [text, reduced]);
   return (
     <h2 ref={ref} className="weight-wave" aria-label={text}>
-      {text.split(" ").map((word, i) => (
+      {words.map((word, i) => (
         <span className="weight-wave-word" aria-hidden="true" key={i}>
           {[...word].map((ch, k) => (
             <span className="weight-wave-letter" key={k}>
@@ -104,7 +106,7 @@ export default function WeightWave({ text }: { text: string }) {
               <span className="weight-wave-glyph">{ch}</span>
             </span>
           ))}
-          {i < text.split(" ").length - 1 && (
+          {!cjk && i < words.length - 1 && (
             <span className="weight-wave-space"> </span>
           )}
         </span>

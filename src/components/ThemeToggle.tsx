@@ -1,5 +1,5 @@
 import { Moon, Sun } from "lucide-react";
-import { site } from "../data/site";
+import { useSite } from "../i18n";
 
 export default function ThemeToggle({
   theme,
@@ -8,6 +8,7 @@ export default function ThemeToggle({
   theme: "light" | "dark";
   onChange: (light: boolean) => void;
 }) {
+  const site = useSite();
   const label =
     theme === "light" ? site.ui.enableDarkTheme : site.ui.enableLightTheme;
   return (

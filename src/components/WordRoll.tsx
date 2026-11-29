@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { site } from "../data/site";
+import { useSite } from "../i18n";
 import { createMotion, clamp } from "../motion/spring";
 import { useReducedMotion } from "../motion/useReducedMotion";
 
 export default function WordRoll() {
+  const site = useSite();
   const ref = useRef<HTMLParagraphElement>(null),
     host = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
@@ -80,7 +81,7 @@ export default function WordRoll() {
       motion.dispose();
       slot.replaceChildren();
     };
-  }, [reduced, words]);
+  }, [reduced, words, site.hero.rollFinal]);
   return (
     <p
       ref={ref}
@@ -92,8 +93,8 @@ export default function WordRoll() {
       </span>
       <span className="word-roll-slot" aria-hidden="true">
         <span className="word-roll-sizer">
-          {[...words, site.hero.rollFinal].map((word) => (
-            <span key={word}>{word}</span>
+          {[...words, site.hero.rollFinal].map((word, index) => (
+            <span key={index}>{word}</span>
           ))}
         </span>
         <span ref={host} className="word-roll-live" />

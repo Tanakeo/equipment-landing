@@ -1,0 +1,34 @@
+/* Типографика и вёрстка для отдельных языков; подключается последним. */
+/* В Onest и Golos Text нет иероглифов: после них — системные китайские шрифты.
+   Отрицательный трекинг и разрядка латиницы для иероглифов не подходят. */
+:root:lang(zh) {
+  --font-body: "Golos Text", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+    sans-serif;
+  --font-display: "Onest", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+    sans-serif;
+}
+:root:lang(zh) body * {
+  letter-spacing: normal !important;
+}
+
+/* Узкие телефоны: рядом с переключателем длинное название переносится,
+   а длинным казахским словам в этапах не хватает двух колонок. */
+@media (max-width: 360px) {
+  .header .brand {
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .header .brand-symbol {
+    flex-shrink: 0;
+  }
+  :root:lang(kk) .process-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Между иероглифами перенос не должен превращаться в пробел. */
+:root:lang(zh) .review-dialog .review-context-title {
+  white-space: pre-line;
+}

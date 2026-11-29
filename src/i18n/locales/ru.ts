@@ -1,11 +1,16 @@
-// Весь заменяемый контент и переключатели секций находятся здесь.
-export const site = {
+// Русские тексты. Этот файл задаёт структуру для остальных языков:
+// пропущенный или лишний ключ в них остановит сборку.
+import { contactDetails, images, sections } from "../shared";
+
+const ru = {
+  meta: {
+    title: "Название компании — оборудование для вашего производства",
+    description:
+      "Подбор и поставка производственного оборудования из Китая в Казахстан. Подготовка проектов к участию в государственных грантах.",
+  },
   name: "Название компании",
   tagline: "Решения для вашего производства",
   ui: {
-    menu: "Меню",
-    openMenu: "Открыть меню",
-    closeMenu: "Закрыть меню",
     ratingLabels: [
       "Выберите оценку",
       "Очень плохо",
@@ -14,16 +19,12 @@ export const site = {
       "Хорошо",
       "Отлично",
     ],
-    discussProject: "Обсудить проект",
     discussSelection: "Обсудить подбор",
     directions: "Направления оборудования",
     imageEyebrow: "ТЕХНОЛОГИИ, КОТОРЫЕ СТАНОВЯТСЯ ВОЗМОЖНОСТЯМИ",
     heroFootnote: "Под задачи бизнеса, а не наоборот.",
     origin: "Китай",
     destination: "Казахстан",
-    equipmentHelpTitle: "Не нашли своё\nнаправление?",
-    equipmentHelpText: "Начнём с вашей идеи.",
-    discussTask: "Обсудить задачу",
     processNote: "От первого разговора\nдо организации поставки",
     artCaption: "ИДЕЯ → ПРОЕКТ → ВОЗМОЖНОСТЬ",
     aboutCaption: "Внимание к задаче. Уважение к деталям.",
@@ -32,8 +33,6 @@ export const site = {
     exampleReview: "Пример отзыва",
     browserReview: "В этом браузере",
     reviewSaved: "Отзыв сохранён в этом браузере. Спасибо за обратную связь.",
-    faqCaption: "Остались вопросы?",
-    discussPersonally: "Обсудим их лично",
     inquiryTitle: "Расскажите о задаче",
     inquirySubtitle: "Начнём с самого важного",
     nameLabel: "Ваше имя",
@@ -54,7 +53,22 @@ export const site = {
     reviewIntroText: "Расскажите о сотрудничестве — нам важно ваше мнение.",
     reviewNamePlaceholder: "Имя",
     companyLabel: "Компания",
-    optional: "— необязательно",
+    optional: "необязательно",
+    language: "Язык сайта",
+    skipToContent: "Перейти к содержимому",
+    homeAria: (name: string) => `${name} — на главную`,
+    reviewRatingAria: (rating: number) => `Оценка ${rating} из 5`,
+    starAria: (rating: number, label: string) => `${rating} из 5 — ${label}`,
+    reviewStorageNote:
+      "Демонстрационный режим: отзыв сохраняется только в этом браузере.",
+    selectionAria: (title: string) =>
+      `Обсудить подбор: ${title}`,
+    phoneLabel: "Телефон",
+    themeChoice: "Выбор темы",
+    openNavigation: "Открыть навигацию",
+    closeNavigation: "Закрыть навигацию",
+    sectionsButton: "Разделы",
+    mainNavigation: "Основная навигация",
     ratingLabel: "Ваша оценка",
     reviewLabel: "Ваш отзыв",
     reviewPlaceholder: "Что понравилось? Что можно улучшить?",
@@ -80,15 +94,7 @@ export const site = {
     { id: "reviews", label: "Отзывы" },
     { id: "contacts", label: "Контакты" },
   ],
-  sections: {
-    equipment: true,
-    process: true,
-    grants: true,
-    about: true,
-    reviews: true,
-    faq: true,
-    contacts: true,
-  },
+  sections,
   hero: {
     rollLead: "Оборудование для",
     rollPhrases: [
@@ -100,7 +106,7 @@ export const site = {
     eyebrow: "ИЗ КИТАЯ. ДЛЯ БИЗНЕСА В КАЗАХСТАНЕ.",
     title: "Производственное\nоборудование\nиз Китая в Казахстан",
     subtitle: "Подбор и поставка оборудования под задачи вашего бизнеса",
-    image: "/images/production.webp",
+    image: images.hero,
     imageAlt: "Промышленное оборудование в светлом производственном цехе",
     caption: "От идеи производства — к подходящему оборудованию.",
     note: "Подбор. Согласование. Поставка.",
@@ -113,7 +119,7 @@ export const site = {
     items: [
       {
         title: "Производство упаковки",
-        image: "/images/equipment-packaging.jpg",
+        image: images.packaging,
         imageAlt:
           "Иллюстрация упаковочной машины с конвейером и рулоном плёнки",
         text: "Оборудование для изготовления упаковки, фасовки и упаковочных процессов.",
@@ -122,7 +128,7 @@ export const site = {
       },
       {
         title: "Пищевое производство",
-        image: "/images/equipment-food.jpg",
+        image: images.food,
         imageAlt:
           "Иллюстрация пищевой установки с ёмкостью из нержавеющей стали",
         text: "Решения для обработки сырья и производства пищевой продукции.",
@@ -131,7 +137,7 @@ export const site = {
       },
       {
         title: "Строительные материалы",
-        image: "/images/equipment-materials.jpg",
+        image: images.materials,
         imageAlt: "Иллюстрация оборудования для производства бетонных блоков",
         text: "Оборудование для выпуска материалов и изделий для строительства.",
         icon: "blocks",
@@ -139,7 +145,7 @@ export const site = {
       },
       {
         title: "Химическое производство",
-        image: "/images/equipment-chemical.jpg",
+        image: images.chemical,
         imageAlt: "Иллюстрация закрытой промышленной смесительной установки",
         text: "Подбор оборудования с учётом продукта и технологического процесса.",
         icon: "flask",
@@ -147,7 +153,7 @@ export const site = {
       },
       {
         title: "Другие направления",
-        image: "/images/equipment-other.jpg",
+        image: images.other,
         imageAlt: "Иллюстрация роботизированного производственного участка",
         text: "Расскажите, что хотите производить. Вместе определим параметры поиска.",
         icon: "settings",
@@ -190,7 +196,7 @@ export const site = {
     text: "Мы выстраиваем работу вокруг задач бизнеса. Помогаем разобраться в вариантах оборудования и прийти к обоснованному решению для вашего производства.",
     second:
       "Для нас важны понятные договорённости, внимание к деталям и открытый диалог на каждом этапе.",
-    image: "/images/engineering.jpg",
+    image: images.about,
     imageAlt: "Инженер работает с производственным оборудованием",
   },
   reviews: {
@@ -224,6 +230,13 @@ export const site = {
     previous: "Предыдущий вопрос",
     next: "Следующий вопрос",
     chooseQuestion: "Выбрать вопрос",
+    carousel: "карусель",
+    slide: "слайд",
+    slideAria: (index: number, count: number) => `${index} из ${count}`,
+    questionAria: (index: number, question: string) =>
+      `Вопрос ${index}: ${question}`,
+    announcement: (index: number, count: number, text: string) =>
+      `Вопрос ${index} из ${count}. ${text}`,
     items: [
       {
         topic: "Подбор оборудования",
@@ -270,9 +283,7 @@ export const site = {
     eyebrow: "НАЧНЁМ С ДИАЛОГА",
     title: "Что вы хотите\nпроизводить?",
     text: "Расскажите о своей идее или задаче. Вместе определим, с чего начать.",
-    phone: null as string | null,
-    whatsapp: null as string | null,
-    email: null as string | null,
+    ...contactDetails,
     placeholder: "Контакт будет добавлен",
     demoNote: "Демонстрационная форма. Данные не отправляются компании.",
     success:
@@ -284,3 +295,6 @@ export const site = {
     copyright: "Предварительный шаблон",
   },
 };
+
+export type SiteContent = typeof ru;
+export default ru;

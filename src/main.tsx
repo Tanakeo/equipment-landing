@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { LocaleProvider } from "./i18n";
 import "./styles.css";
 import "./effects.css";
 import "./springy-input.css";
@@ -10,8 +11,12 @@ import "./typography.css";
 import "./loading-success.css";
 import "./faq-carousel.css";
 import "./review-dialog.css";
+import "./i18n/language-switcher.css";
+import "./i18n/language.css";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <LocaleProvider>
+      <App />
+    </LocaleProvider>
   </React.StrictMode>,
 );

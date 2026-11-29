@@ -4,7 +4,7 @@ import { addReview } from "../services/reviews";
 import type { Review } from "../services/reviews";
 import StarRating from "./StarRating";
 import SpringyInput from "./SpringyInput";
-import { site } from "../data/site";
+import { useSite } from "../i18n";
 import LoadingSuccessButton from "./LoadingSuccessButton";
 import { useSubmissionFeedback } from "../hooks/useSubmissionFeedback";
 export default function ReviewDialog({
@@ -14,10 +14,16 @@ export default function ReviewDialog({
   onClose: () => void;
   onAdd: (review: Review) => void;
 }) {
+  const site = useSite();
   const ref = useRef<HTMLDialogElement>(null);
   const openerRef = useRef(document.activeElement as HTMLElement | null);
   const [rating, setRating] = useState(0);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{
+    name?: "nameError";
+    rating?: "ratingError";
+    text?: "reviewError";
+    storage?: "storageError";
+  }>({});
   const [saved, setSaved] = useState(false);
   const feedback = useSubmissionFeedback();
   const savedSignature = useRef<string | null>(null);
@@ -38,10 +44,10 @@ export default function ReviewDialog({
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name") || "").trim(),
       text = String(data.get("text") || "").trim();
-    const next: Record<string, string> = {};
-    if (!name) next.name = site.ui.nameError;
-    if (!rating) next.rating = site.ui.ratingError;
-    if (!text) next.text = site.ui.reviewError;
+    const next: typeof errors = {};
+    if (!name) next.name = "nameError";
+    if (!rating) next.rating = "ratingError";
+    if (!text) next.text = "reviewError";
     setErrors(next);
     if (Object.keys(next).length) {
       requestAnimationFrame(() =>
@@ -62,7 +68,7 @@ export default function ReviewDialog({
         onAdd(review);
       },
       () => setSaved(true),
-      () => setErrors({ storage: site.ui.storageError }),
+      () => setErrors({ storage: "storageError" }),
     );
   }
   return (
@@ -145,7 +151,7 @@ export default function ReviewDialog({
           </fieldset>
           {errors.rating && (
             <span id="rating-error" className="error">
-              {errors.rating}
+              {site.ui[errors.rating]}
             </span>
           )}
         </div>
@@ -165,7 +171,7 @@ export default function ReviewDialog({
               />
               {errors.name && (
                 <span id="review-name-error" className="error">
-                  {errors.name}
+                  {site.ui[errors.name]}
                 </span>
               )}
             </div>
@@ -174,7 +180,7 @@ export default function ReviewDialog({
                 label={
                   <>
                     {site.ui.companyLabel}
-                    <span className="review-optional"> · необязательно</span>
+                    <span className="review-optional"> · {site.ui.optional}</span>
                   </>
                 }
                 name="company"
@@ -198,16 +204,16 @@ export default function ReviewDialog({
             />
             {errors.text && (
               <span id="review-text-error" className="error">
-                {errors.text}
+                {site.ui[errors.text]}
               </span>
             )}
           </div>
           <p className="review-storage-note" id="review-storage-note">
-            {site.reviews.demoNote}.
+            {site.ui.reviewStorageNote}
           </p>
           {errors.storage && (
             <p role="alert" className="error">
-              {errors.storage}
+              {site.ui[errors.storage]}
             </p>
           )}
           <LoadingSuccessButton

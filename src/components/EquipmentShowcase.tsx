@@ -1,11 +1,11 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { site } from "../data/site";
+import { useSite } from "../i18n";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 
-const items = site.equipment.items;
-
 function Preview({ index, contactHref }: { index: number; contactHref: string }) {
+  const site = useSite();
+  const items = site.equipment.items;
   const item = items[index];
   return (
     <div className="equipment-preview">
@@ -29,7 +29,7 @@ function Preview({ index, contactHref }: { index: number; contactHref: string })
       <a
         className="button primary equipment-preview-cta"
         href={contactHref}
-        aria-label={`${site.ui.discussSelection}: ${item.title}`}
+        aria-label={site.ui.selectionAria(item.title)}
       >
         {site.ui.discussSelection}
       </a>
@@ -38,6 +38,8 @@ function Preview({ index, contactHref }: { index: number; contactHref: string })
 }
 
 export default function EquipmentShowcase({ contactHref }: { contactHref: string }) {
+  const site = useSite();
+  const items = site.equipment.items;
   const [active, setActive] = useState(0);
   const compact = useMediaQuery("(max-width: 900px)");
   const uid = useId();
@@ -79,13 +81,13 @@ export default function EquipmentShowcase({ contactHref }: { contactHref: string
         </div>
 
         <div className="equipment-explorer">
-          <ul className="equipment-directions" aria-label="Направления оборудования">
+          <ul className="equipment-directions" aria-label={site.ui.directions}>
             {items.map((item, index) => {
               const selected = active === index;
               const buttonId = `${uid}-direction-${index}`;
               const panelId = `${uid}-panel-${index}`;
               return (
-                <li key={item.title} className={selected ? "is-selected" : ""}>
+                <li key={item.image} className={selected ? "is-selected" : ""}>
                   <button
                     ref={(element) => { controls.current[index] = element; }}
                     id={buttonId}

@@ -39,6 +39,22 @@
         document.documentElement.dataset.theme =
           localStorage.getItem("equipment-theme") === "dark" ? "dark" : "light";
       } catch {}
+      // Язык до запуска React; порядок выбора как в src/i18n/index.tsx.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("equipment-lang");
+        } catch {}
+        var tags = { ru: "ru", kk: "kk", en: "en", zh: "zh-Hans" };
+        var codes = [saved].concat(navigator.languages || []);
+        for (var i = 0; i < codes.length; i++) {
+          var code = String(codes[i]).slice(0, 2).toLowerCase();
+          if (tags.hasOwnProperty(code)) {
+            document.documentElement.lang = tags[code];
+            break;
+          }
+        }
+      })();
     </script>
   </head>
   <body>

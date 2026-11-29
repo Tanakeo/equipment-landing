@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createMotion, clamp } from "../motion/spring";
 import { useReducedMotion } from "../motion/useReducedMotion";
-import { site } from "../data/site";
+import { useSite } from "../i18n";
 
 export default function StarRating({
   value,
@@ -12,6 +12,7 @@ export default function StarRating({
   onChange: (rating: number) => void;
   invalid: boolean;
 }) {
+  const site = useSite();
   const ref = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<number | null>(null);
   const controller = useRef<((n: number) => void) | null>(null);
@@ -109,7 +110,7 @@ export default function StarRating({
             key={n}
             type="button"
             role="radio"
-            aria-label={`${n} из 5 — ${site.ui.ratingLabels[n]}`}
+            aria-label={site.ui.starAria(n, site.ui.ratingLabels[n])}
             aria-checked={value === n}
             tabIndex={value === n || (!value && n === 1) ? 0 : -1}
             onPointerEnter={(e) => {
@@ -125,8 +126,8 @@ export default function StarRating({
       </div>
       <div className="star-rating-label" aria-hidden="true">
         <span className="star-rating-label-column">
-          {site.ui.ratingLabels.map((label) => (
-            <span key={label}>{label}</span>
+          {site.ui.ratingLabels.map((label, index) => (
+            <span key={index}>{label}</span>
           ))}
         </span>
       </div>

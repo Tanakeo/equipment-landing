@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { site } from "../data/site";
+import { useLocale, useSite } from "../i18n";
 
 export default function FaqCarousel() {
+  const site = useSite();
+  const { locale } = useLocale();
   const [active, setActive] = useState(0);
-  const [announcement, setAnnouncement] = useState("");
+  const [announced, setAnnounced] = useState(false);
   const items = site.faq.items;
   const count = items.length;
   if (!count) return null;
@@ -13,17 +15,14 @@ export default function FaqCarousel() {
     const next = (index + count) % count;
     if (next === active) return;
     setActive(next);
-    const item = items[next];
-    setAnnouncement(
-      `Вопрос ${next + 1} из ${count}. ${item.question} ${item.answer}`,
-    );
+    setAnnounced(true);
   }
 
   return (
     <div
       className="faq-carousel"
       role="region"
-      aria-roledescription="карусель"
+      aria-roledescription={site.faq.carousel}
       aria-labelledby="faq-title"
       onKeyDown={(event) => {
         const targets: Record<string, number> = {
@@ -46,10 +45,10 @@ export default function FaqCarousel() {
         {items.map((item, index) => (
           <article
             className={`faq-carousel-slide${index === active ? " is-active" : ""}`}
-            key={item.topic}
+            key={index}
             role="group"
-            aria-roledescription="слайд"
-            aria-label={`${index + 1} из ${count}`}
+            aria-roledescription={site.faq.slide}
+            aria-label={site.faq.slideAria(index + 1, count)}
             aria-hidden={index !== active}
             inert={index !== active}
           >
@@ -62,10 +61,11 @@ export default function FaqCarousel() {
             </div>
             <h3 className="faq-carousel-question">
               {item.questionLines.map((line, lineIndex) => (
-                <span key={line}>
+                <span key={lineIndex}>
                   {lineIndex > 0 && (
                     <>
-                      <br className="faq-question-break" />{" "}
+                      <br className="faq-question-break" />
+                      {locale !== "zh" && " "}
                     </>
                   )}
                   {line}
@@ -111,9 +111,9 @@ export default function FaqCarousel() {
         >
           {items.map((item, index) => (
             <button
-              key={item.topic}
+              key={index}
               type="button"
-              aria-label={`Вопрос ${index + 1}: ${item.question}`}
+              aria-label={site.faq.questionAria(index + 1, item.question)}
               aria-current={index === active ? "step" : undefined}
               onClick={() => select(index)}
             >
@@ -128,7 +128,12 @@ export default function FaqCarousel() {
         role="status"
         aria-atomic="true"
       >
-        {announcement}
+        {announced &&
+          site.faq.announcement(
+            active + 1,
+            count,
+            `${items[active].question} ${items[active].answer}`,
+          )}
       </span>
     </div>
   );

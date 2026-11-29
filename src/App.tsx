@@ -13,7 +13,8 @@ import {
   FileCheck2,
   Info,
 } from "lucide-react";
-import { site } from "./data/site";
+import { useLocale, useSite } from "./i18n";
+import LanguageSwitcher from "./components/LanguageSwitcher";
 import Lamp from "./components/Lamp";
 import RubberDock from "./components/RubberDock";
 import WordRoll from "./components/WordRoll";
@@ -44,8 +45,9 @@ const Lines = ({ text }: { text: string }) => (
   </>
 );
 function Brand() {
+  const site = useSite();
   return (
-    <a className="brand" href="#top" aria-label={`${site.name} — на главную`}>
+    <a className="brand" href="#top" aria-label={site.ui.homeAria(site.name)}>
       <span className="brand-symbol" aria-hidden="true">
         <i />
         <i />
@@ -56,10 +58,17 @@ function Brand() {
   );
 }
 
+type InquiryErrors = {
+  name?: "nameError";
+  contact?: "contactError";
+  task?: "taskError";
+};
+
 function InquiryForm() {
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState("");
-  const [failed, setFailed] = useState(false);
+  const site = useSite();
+  const [errors, setErrors] = useState<InquiryErrors>({});
+  const [status, setStatus] = useState<"prepared" | "failed" | null>(null);
+  const failed = status === "failed";
   const feedback = useSubmissionFeedback();
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -69,19 +78,18 @@ function InquiryForm() {
     const name = String(data.get("name") || "").trim(),
       contact = String(data.get("contact") || "").trim(),
       task = String(data.get("task") || "").trim();
-    const next: Record<string, string> = {};
-    if (!name) next.name = site.ui.nameError;
+    const next: InquiryErrors = {};
+    if (!name) next.name = "nameError";
     if (!(
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) ||
       (/^[+\d\s()\-]+$/.test(contact) &&
         contact.replace(/\D/g, "").length >= 10 &&
         contact.replace(/\D/g, "").length <= 15)
     ))
-      next.contact = site.ui.contactError;
-    if (task.length < 10) next.task = site.ui.taskError;
+      next.contact = "contactError";
+    if (task.length < 10) next.task = "taskError";
     setErrors(next);
-    setStatus("");
-    setFailed(false);
+    setStatus(null);
     if (Object.keys(next).length) {
       requestAnimationFrame(() =>
         form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
@@ -90,11 +98,8 @@ function InquiryForm() {
     }
     await feedback.run(
       () => submitInquiry({ name, contact, task }),
-      (result) => setStatus(result.message),
-      () => {
-        setFailed(true);
-        setStatus(site.ui.inquiryError);
-      },
+      () => setStatus("prepared"),
+      () => setStatus("failed"),
     );
   }
   return (
@@ -118,7 +123,7 @@ function InquiryForm() {
           />
           {errors.name && (
             <span id="name-error" className="error">
-              {errors.name}
+              {site.ui[errors.name]}
             </span>
           )}
         </div>
@@ -136,7 +141,7 @@ function InquiryForm() {
           />
           {errors.contact && (
             <span id="contact-error" className="error">
-              {errors.contact}
+              {site.ui[errors.contact]}
             </span>
           )}
         </div>
@@ -155,7 +160,7 @@ function InquiryForm() {
       />
       {errors.task && (
         <span id="task-error" className="error">
-          {errors.task}
+          {site.ui[errors.task]}
         </span>
       )}
       <LoadingSuccessButton
@@ -171,7 +176,7 @@ function InquiryForm() {
       {status && (
         <p className="form-result" role={failed ? "alert" : "status"}>
           {failed ? <Info size={20} /> : <Check size={20} />}
-          {status}
+          {failed ? site.ui.inquiryError : site.contacts.success}
         </p>
       )}
     </form>
@@ -179,11 +184,13 @@ function InquiryForm() {
 }
 
 export default function App() {
+  const site = useSite();
+  const { locale } = useLocale();
   const { theme, changeTheme } = useTheme();
   const mobile = useMediaQuery(MOBILE_QUERY);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [reviews, setReviews] = useState<Review[]>(getReviews);
-  const [reviewNotice, setReviewNotice] = useState("");
+  const [reviewNotice, setReviewNotice] = useState(false);
   useEffect(() => {
     function storage(e: StorageEvent) {
       if (e.key === "equipment-reviews-v1") setReviews(getReviews());
@@ -198,12 +205,13 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main">
-        Перейти к содержимому
+        {site.ui.skipToContent}
       </a>
       <header className="header">
         <div className="header-inner">
           <Brand />
           <div className="header-actions">
+            <LanguageSwitcher />
             {mobile && <ThemeToggle theme={theme} onChange={changeTheme} />}
           </div>
         </div>
@@ -217,7 +225,12 @@ export default function App() {
               <span className="blue-dot" />
               {site.hero.eyebrow}
             </p>
-            <h1 aria-label={site.hero.title.replaceAll("\n", " ")}>
+            <h1
+              aria-label={site.hero.title.replaceAll(
+                "\n",
+                locale === "zh" ? "" : " ",
+              )}
+            >
               {site.hero.title.split("\n").map((line, i, lines) => (
                 <span
                   className={
@@ -228,7 +241,7 @@ export default function App() {
                   {line}
                   {i < lines.length - 1 && (
                     <>
-                      {" "}
+                      {locale !== "zh" && " "}
                       <br />
                     </>
                   )}
@@ -236,7 +249,7 @@ export default function App() {
               ))}
             </h1>
             <p className="hero-subtitle">{site.hero.subtitle}</p>
-            <WordRoll />
+            <WordRoll key={locale} />
             <div className="hero-actions">
               <a className="button primary" href={contactLink}>
                 {site.ui.discussSelection}
@@ -299,7 +312,7 @@ export default function App() {
             </div>
             <div className="process-grid">
               {site.process.items.map((item, i) => (
-                <article className="process-step" key={item.title}>
+                <article className="process-step" key={i}>
                   <div className="step-line">
                     <span>0{i + 1}</span>
                     {i < 3 && <ArrowRight size={19} />}
@@ -405,7 +418,7 @@ export default function App() {
               {reviewNotice && (
                 <p className="review-notice" role="status">
                   <Check size={17} />
-                  {reviewNotice}
+                  {site.ui.reviewSaved}
                 </p>
               )}
               <div className="reviews-grid">
@@ -414,7 +427,7 @@ export default function App() {
                     <div className="review-card-top">
                       <span
                         className="stars"
-                        aria-label={`Оценка ${review.rating} из 5`}
+                        aria-label={site.ui.reviewRatingAria(review.rating)}
                       >
                         {[1, 2, 3, 4, 5].map((n) => (
                           <Star
@@ -462,13 +475,13 @@ export default function App() {
             <div className="container contacts-grid">
               <div className="contacts-copy">
                 <p className="eyebrow">{site.contacts.eyebrow}</p>
-                <WeightWave text={site.contacts.waveTitle} />
+                <WeightWave key={locale} text={site.contacts.waveTitle} />
                 <p>{site.contacts.text}</p>
                 <div className="contact-list">
                   {[
                     {
                       icon: Phone,
-                      label: "Телефон",
+                      label: site.ui.phoneLabel,
                       value: site.contacts.phone,
                       href: site.contacts.phone
                         ? `tel:${site.contacts.phone.replace(/\s/g, "")}`
@@ -532,7 +545,7 @@ export default function App() {
           onClose={() => setDialogOpen(false)}
           onAdd={(review) => {
             setReviews((prev) => [review, ...prev]);
-            setReviewNotice(site.ui.reviewSaved);
+            setReviewNotice(true);
           }}
         />
       )}

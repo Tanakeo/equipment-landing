@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { site } from "../data/site";
+import { useSite } from "../i18n";
 import { mountPullCord } from "./pullCord";
 import { useReducedMotion } from "../motion/useReducedMotion";
 export default function Lamp({
@@ -7,11 +7,12 @@ export default function Lamp({
 }: {
   onChange: (light: boolean) => void;
 }) {
+  const site = useSite();
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => mountPullCord(ref.current!, onChange), [onChange, reduced]);
   return (
-    <aside className="lamp-area" aria-label="Выбор темы">
+    <aside className="lamp-area" aria-label={site.ui.themeChoice}>
       <div ref={ref} className="lamp-scene">
         <div className="room theme-dark" aria-hidden="true" />
         <div className="room theme-light" aria-hidden="true" />
