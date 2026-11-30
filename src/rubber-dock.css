@@ -1,15 +1,15 @@
 /* Scoped Rubber Dock geometry. The page keeps ownership of theme and scrolling. */
 .rubber-dock-shell {
-  --dock-surface: #fff;
-  --dock-muted: #68738a;
-  --dock-text: #343f56;
-  --dock-hover: #34426c;
-  --dock-indicator: #5263ad;
-  --dock-on-indicator: #fff;
-  --dock-edge: #d7dfed;
-  --dock-toggle-edge: #d7dfed;
-  --dock-focus: #5263ad;
-  --dock-current-text: #5263ad;
+  --dock-surface: #ffffff;
+  --dock-muted: #5a6573;
+  --dock-text: #17212e;
+  --dock-hover: #0d1520;
+  --dock-indicator: #1f3b57;
+  --dock-on-indicator: #ffffff;
+  --dock-edge: #d6d2c7;
+  --dock-toggle-edge: #d6d2c7;
+  --dock-focus: #1f3b57;
+  --dock-current-text: #1f3b57;
   position: fixed;
   z-index: 30;
   left: 22px;
@@ -17,16 +17,16 @@
   transform: translateY(-50%);
 }
 :root[data-theme="dark"] .rubber-dock-shell {
-  --dock-surface: #292c33;
-  --dock-muted: #b8becb;
-  --dock-text: #f2f4f8;
-  --dock-hover: #fff;
-  --dock-indicator: #f2f4f8;
-  --dock-on-indicator: #252932;
-  --dock-edge: #ffffff12;
-  --dock-toggle-edge: #ffffff24;
-  --dock-focus: #c2ccff;
-  --dock-current-text: #fff;
+  --dock-surface: #20252c;
+  --dock-muted: #a8b5c6;
+  --dock-text: #f2f5f9;
+  --dock-hover: #ffffff;
+  --dock-indicator: #eceef1;
+  --dock-on-indicator: #121519;
+  --dock-edge: #2c323a;
+  --dock-toggle-edge: #3a414b;
+  --dock-focus: #bccbdb;
+  --dock-current-text: #ffffff;
 }
 .rubber-dock {
   width: 72px;
@@ -130,7 +130,7 @@
   }
   .header { padding-left: 104px; }
 }
-@media (max-width: 900px), (max-height: 430px) {
+@media (max-width: 900px), (max-height: 540px) {
   .rubber-dock-shell {
     top: auto;
     bottom: max(20px, env(safe-area-inset-bottom));

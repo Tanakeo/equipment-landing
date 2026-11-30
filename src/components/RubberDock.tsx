@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Home, Package, Route, Sprout, Star, MessageCircle, Menu, X } from "lucide-react";
+import { Home, Package, Route, Landmark, Award, Briefcase, MessageCircle, Menu, X } from "lucide-react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useScrollSpy } from "../hooks/useScrollSpy";
 import { useSite } from "../i18n";
 import { createRubberDockMotion } from "./rubberDockMotion";
+import { scrollToY } from "../motion/scrollMotion";
 
 type Item = { id: string; label: string };
-const icons = { top: Home, equipment: Package, process: Route, grants: Sprout, reviews: Star, contacts: MessageCircle };
+const icons = { top: Home, process: Route, expertise: Award, equipment: Package, grants: Landmark, projects: Briefcase, contacts: MessageCircle };
 
 export default function RubberDock({ items, blocked }: { items: Item[]; blocked: boolean }) {
   const site = useSite();
-  const compact = useMediaQuery("(max-width: 900px), (max-height: 430px)");
+  const compact = useMediaQuery("(max-width: 900px), (max-height: 540px)");
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -123,10 +124,7 @@ export default function RubberDock({ items, blocked }: { items: Item[]; blocked:
                       if (item.id === "top") {
                         event.preventDefault();
                         if (location.hash !== "#top") window.history.pushState(null, "", "#top");
-                        window.scrollTo({
-                          top: 0,
-                          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-                        });
+                        scrollToY(0);
                       }
                       const section = document.getElementById(item.id);
                       const target = section?.querySelector<HTMLElement>("h1, h2") ?? section;

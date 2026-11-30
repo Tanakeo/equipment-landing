@@ -2,7 +2,10 @@
 export const sections = {
   equipment: true,
   process: true,
+  expertise: true,
   grants: true,
+  projects: true,
+  trust: true,
   about: true,
   reviews: true,
   faq: true,
@@ -14,11 +17,20 @@ export const contactDetails = {
   email: null as string | null,
 };
 export const images = {
-  hero: "/images/production.webp",
-  about: "/images/engineering.jpg",
-  packaging: "/images/equipment-packaging.jpg",
-  food: "/images/equipment-food.jpg",
-  materials: "/images/equipment-materials.jpg",
-  chemical: "/images/equipment-chemical.jpg",
-  other: "/images/equipment-other.jpg",
+  // Иллюстрации, сгенерированные Higgsfield. Не выдавать за объекты компании:
+  // для кейсов нужны только настоящие фотографии.
+  hero: "/images/hero-line.webp",
+  about: "/images/plant-hall.webp",
+  packaging: "/images/line-packaging.webp",
+  food: "/images/line-food.webp",
+  materials: "/images/line-materials.webp",
+  chemical: "/images/line-chemical.webp",
+  other: "/images/line-robotics.webp",
+};
+
+// Кадры видео первого экрана: при прокрутке они сменяются, как в ролике.
+// null — первый экран показывает только фото.
+export const heroFrames: { count: number; desktop: string } | null = {
+  count: 48,
+  desktop: "/hero-frames/d/",
 };

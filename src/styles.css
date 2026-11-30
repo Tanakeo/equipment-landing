@@ -6,46 +6,54 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --bg: #f3f6fc;
-  --surface: #eaf0f9;
+  --bg: #f4f3ef;
+  --surface: #ebe9e3;
   --surface-raised: #ffffff;
-  --text: #242936;
-  --muted: #5e687d;
-  --subtle: #69738a;
-  --line: #d7dfed;
-  --accent: #5263ad;
-  --accent-hover: #405196;
-  --accent-soft: #e4eafb;
-  --header: rgba(243, 246, 252, 0.93);
+  --text: #161a20;
+  --muted: #4b525d;
+  --subtle: #5d6470;
+  --line: #dcd9d1;
+  --accent: #1f3b57;
+  --accent-hover: #152a40;
+  --accent-soft: #e3e8ee;
+  --header: rgba(244, 243, 239, 0.94);
   --on-accent: #fff;
-  --rating-empty: #d4dcec;
-  --equipment-surface: #e8edf6;
-  --scrollbar-thumb: #bbc5d8;
+  --rating-empty: #d9d5cc;
+  --equipment-surface: #eae8e2;
+  --scrollbar-thumb: #bdb9b0;
   --radius: 24px;
   --radius-small: 14px;
   --section-space: 112px;
   --page-gutter: 48px;
   color-scheme: light;
+  --cta: #b5521e;
+  --cta-hover: #9c4518;
+  --on-cta: #ffffff;
+  --highlight: #4b525d;
 }
 :root[data-theme="dark"] {
-  --bg: #181d2a;
-  --surface: #222a3c;
-  --surface-raised: #2b3449;
-  --text: #edf0fa;
-  --muted: #b6c0d7;
-  --subtle: #a3afc8;
-  --line: #3b4762;
-  --accent: #acb9ff;
-  --accent-hover: #c4ceff;
-  --accent-soft: #303d63;
-  --header: rgba(24, 29, 42, 0.94);
-  --on-accent: #1c2445;
-  --rating-empty: #4c5977;
-  --equipment-surface: #253044;
-  --scrollbar-thumb: #414c63;
+  --bg: #121519;
+  --surface: #191d22;
+  --surface-raised: #20252c;
+  --text: #eceef1;
+  --muted: #a6adb7;
+  --subtle: #949ba6;
+  --line: #2c323a;
+  --accent: #9db4cc;
+  --accent-hover: #bccbdb;
+  --accent-soft: #25303c;
+  --header: rgba(18, 21, 25, 0.94);
+  --on-accent: #121519;
+  --rating-empty: #3a414b;
+  --equipment-surface: #1d2228;
+  --scrollbar-thumb: #3a414b;
   color-scheme: dark;
   color: var(--text);
   background: var(--bg);
+  --cta: #c45f28;
+  --cta-hover: #d26e37;
+  --on-cta: #ffffff;
+  --highlight: #a6adb7;
 }
 * {
   box-sizing: border-box;
@@ -187,11 +195,12 @@ h3 {
     box-shadow 0.18s;
 }
 .primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--cta);
+  color: var(--on-cta);
+  font-weight: 600;
 }
 .primary:hover {
-  background: var(--accent-hover);
+  background: var(--cta-hover);
 }
 .secondary {
   border-color: var(--line);
@@ -603,7 +612,7 @@ h1 > span {
   border-radius: var(--radius);
 }
 .about-photo img {
-  filter: saturate(0.4);
+  filter: none;
   object-position: 50% 45%;
 }
 .about-photo::after {
