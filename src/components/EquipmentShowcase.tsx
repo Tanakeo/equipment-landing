@@ -32,6 +32,7 @@ function Preview({ index, contactHref }: { index: number; contactHref: string })
         aria-label={site.ui.selectionAria(item.title)}
       >
         {site.ui.discussSelection}
+        <ArrowUpRight size={18} aria-hidden="true" />
       </a>
     </div>
   );

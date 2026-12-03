@@ -4,10 +4,10 @@ import type { Topic } from "../../services/inquiries";
 
 const en: SiteContent = {
   meta: {
-    "title": "Company Name — turnkey manufacturing launch",
+    "title": "Commercial Resource — turnkey manufacturing launch",
     "description": "Turnkey launch and scaling of manufacturing businesses: industrial equipment sourcing and supply from global manufacturers, launch support and help securing government funding."
   },
-  name: "Company Name",
+  name: "Commercial Resource",
   tagline: "Your partner for launching and growing production",
   ui: {
     getConsultation: "Get a consultation",
@@ -246,15 +246,12 @@ const en: SiteContent = {
     "eyebrow": "OUR EXPERTISE",
     "title": "More than equipment. The whole production journey.",
     "text": "We are experts in the areas that make up launching and growing a manufacturing business.",
+    "teamBadge": "In-house team",
+    "teamItems": [
+      { "title": "Earthworks", "text": "We prepare sites for production with our own earthworks specialists." },
+      { "title": "Construction works", "text": "Our own team builds and prepares facilities for equipment installation." }
+    ],
     "items": [
-      {
-        "title": "Launching manufacturing plants",
-        "text": "We help turn an idea into an action plan and take the project to launch."
-      },
-      {
-        "title": "International equipment sourcing and supply",
-        "text": "We select solutions from manufacturers in different countries and arrange delivery."
-      },
       {
         "title": "Automation and modernisation",
         "text": "We find ways to upgrade existing processes and raise the level of automation."
@@ -262,18 +259,6 @@ const en: SiteContent = {
       {
         "title": "Technology consulting",
         "text": "We examine the technology, process requirements and parameters of the future line."
-      },
-      {
-        "title": "Government funding",
-        "text": "We help you navigate support programmes and prepare your application."
-      },
-      {
-        "title": "Investment projects",
-        "text": "We prepare business plans and investment project materials."
-      },
-      {
-        "title": "End-to-end business support",
-        "text": "We connect every stage into one project and stay in touch after launch."
       }
     ]
   },
@@ -311,20 +296,17 @@ const en: SiteContent = {
     "button": "See available programmes"
   },
   projects: {
-    "eyebrow": "COMPLETED PROJECTS",
-    "title": "Projects in detail",
-    "text": "Real case studies will appear here: photos, industry, supplied equipment, investment volume and results.",
-    "badge": "Layout sample",
-    "photo": "Project photo",
-    "name": "Project name",
-    "pending": "To be added",
-    "fields": [
-      "Industry",
-      "Supplied equipment",
-      "Investment volume",
-      "Project results"
+    eyebrow: "COMPLETED PROJECTS",
+    title: "Equipment on site",
+    text: "Real installations we have worked with. We’ll share details on each project during a consultation.",
+    industryLabel: "Industry",
+    equipmentLabel: "Equipment",
+    items: [
+      { title: "Pile production", industry: "Construction, precast concrete", equipment: "Pile casting line with a gantry machine", image: images.projectPiles, imageAlt: "Production hall with pile moulds and a gantry machine" },
+      { title: "Concrete plant", industry: "Construction", equipment: "Concrete batching plant, 120 m³/h", image: images.projectConcrete, imageAlt: "Concrete batching plant with two silos on a construction site" },
+      { title: "Pile cages", industry: "Construction, precast concrete", equipment: "Reinforcement cage winding machine", image: images.projectCages, imageAlt: "Close-up of a reinforcement cage winding machine" },
     ],
-    "button": "Discuss your project"
+    button: "Discuss your project",
   },
   trust: {
     "eyebrow": "WHY YOU CAN TRUST US",

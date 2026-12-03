@@ -7,7 +7,8 @@
     "check:dock": "node scripts/check-rubber-dock.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name equipment-landing --branch main"
   },
   "dependencies": {
     "gsap": "^3.15.1",

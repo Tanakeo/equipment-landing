@@ -1,15 +1,15 @@
 /* Scoped Rubber Dock geometry. The page keeps ownership of theme and scrolling. */
 .rubber-dock-shell {
   --dock-surface: #ffffff;
-  --dock-muted: #5a6573;
-  --dock-text: #17212e;
+  --dock-muted: #5d6168;
+  --dock-text: #17191c;
   --dock-hover: #0d1520;
-  --dock-indicator: #1f3b57;
+  --dock-indicator: #17191c;
   --dock-on-indicator: #ffffff;
-  --dock-edge: #d6d2c7;
-  --dock-toggle-edge: #d6d2c7;
-  --dock-focus: #1f3b57;
-  --dock-current-text: #1f3b57;
+  --dock-edge: #e0ddd8;
+  --dock-toggle-edge: #e0ddd8;
+  --dock-focus: #c8170a;
+  --dock-current-text: #17191c;
   position: fixed;
   z-index: 30;
   left: 22px;
@@ -17,15 +17,15 @@
   transform: translateY(-50%);
 }
 :root[data-theme="dark"] .rubber-dock-shell {
-  --dock-surface: #20252c;
-  --dock-muted: #a8b5c6;
+  --dock-surface: #222327;
+  --dock-muted: #a9abb0;
   --dock-text: #f2f5f9;
   --dock-hover: #ffffff;
-  --dock-indicator: #eceef1;
-  --dock-on-indicator: #121519;
-  --dock-edge: #2c323a;
-  --dock-toggle-edge: #3a414b;
-  --dock-focus: #bccbdb;
+  --dock-indicator: #efeff0;
+  --dock-on-indicator: #121315;
+  --dock-edge: #2e3034;
+  --dock-toggle-edge: #3d3f44;
+  --dock-focus: #ff7c63;
   --dock-current-text: #ffffff;
 }
 .rubber-dock {

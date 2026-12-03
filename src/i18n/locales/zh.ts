@@ -4,10 +4,10 @@ import type { Topic } from "../../services/inquiries";
 
 const zh: SiteContent = {
   meta: {
-    "title": "公司名称 — 生产项目交钥匙服务",
+    "title": "Commercial Resource — 生产项目交钥匙服务",
     "description": "生产项目交钥匙启动与扩产：从全球制造商处选型并供应工业设备，协助投产，并帮助企业争取政府资金支持。"
   },
-  name: "公司名称",
+  name: "Commercial Resource",
   tagline: "助您启动和发展生产的合作伙伴",
   ui: {
     getConsultation: "获取咨询",
@@ -235,15 +235,12 @@ const zh: SiteContent = {
     "eyebrow": "专业能力",
     "title": "不止设备，覆盖生产全流程",
     "text": "我们专注于启动和发展生产型企业所需的各个领域。",
+    "teamBadge": "自有团队",
+    "teamItems": [
+      { "title": "土方工程", "text": "由自有土方工程专家为生产项目平整和准备场地。" },
+      { "title": "建筑施工", "text": "由自有团队建设并准备设备安装所需的设施。" }
+    ],
     "items": [
-      {
-        "title": "生产企业投产",
-        "text": "帮助把构想变成行动计划，并推进项目直至投产。"
-      },
-      {
-        "title": "设备国际选型与供应",
-        "text": "从不同国家的制造商中选择方案并安排供货。"
-      },
       {
         "title": "自动化与技术改造",
         "text": "寻找升级现有工艺、提高自动化水平的途径。"
@@ -251,18 +248,6 @@ const zh: SiteContent = {
       {
         "title": "技术咨询",
         "text": "分析工艺技术、流程要求和未来生产线参数。"
-      },
-      {
-        "title": "政府资金支持",
-        "text": "帮助了解扶持项目并准备申请材料。"
-      },
-      {
-        "title": "投资项目",
-        "text": "编制商业计划书和投资项目材料。"
-      },
-      {
-        "title": "企业全程支持",
-        "text": "将各阶段整合为一个项目，投产后保持联系。"
       }
     ]
   },
@@ -300,20 +285,17 @@ const zh: SiteContent = {
     "button": "了解可申请的项目"
   },
   projects: {
-    "eyebrow": "已实施项目",
-    "title": "项目详情",
-    "text": "此处将展示真实案例：照片、行业、供应设备、投资规模和实施成果。",
-    "badge": "版式示例",
-    "photo": "项目照片",
-    "name": "项目名称",
-    "pending": "待补充",
-    "fields": [
-      "所属行业",
-      "供应设备",
-      "投资规模",
-      "项目成果"
+    eyebrow: "已实施项目",
+    title: "现场设备",
+    text: "我们参与过的真实设备项目，每个项目的详情可在咨询时介绍。",
+    industryLabel: "所属行业",
+    equipmentLabel: "设备",
+    items: [
+      { title: "桩生产", industry: "建筑、预制混凝土", equipment: "配有龙门机的桩成型生产线", image: images.projectPiles, imageAlt: "配有桩模具和龙门机的生产车间" },
+      { title: "混凝土搅拌站", industry: "建筑", equipment: "产能 120 m³/h 的混凝土搅拌站", image: images.projectConcrete, imageAlt: "施工现场带两个筒仓的混凝土搅拌站" },
+      { title: "桩钢筋笼", industry: "建筑、预制混凝土", equipment: "钢筋笼滚焊机", image: images.projectCages, imageAlt: "钢筋笼滚焊机特写" },
     ],
-    "button": "咨询您的项目"
+    button: "咨询您的项目",
   },
   trust: {
     "eyebrow": "为何值得信赖",

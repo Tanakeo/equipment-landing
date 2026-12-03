@@ -45,7 +45,7 @@ export default function ProcessTabs() {
       ref={section}
       id="process"
       className={`process-tabs-section${pinned ? " is-pinned" : " section container"}`}
-      style={pinned ? { height: `calc(100vh + ${items.length * 55}vh)` } : undefined}
+      style={pinned ? { height: `calc(100vh + ${items.length * 30}vh)` } : undefined}
       aria-labelledby="process-title"
     >
       <div className={pinned ? "process-sticky container" : undefined}>

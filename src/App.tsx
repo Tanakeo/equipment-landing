@@ -8,10 +8,12 @@ import {
   MessageCircle,
   Mail,
   Info,
+  Send,
 } from "lucide-react";
 import { useLocale, useSite } from "./i18n";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import Hero from "./components/Hero";
+import Logo from "./components/Logo";
 import MobileCta from "./components/MobileCta";
 import {
   Expertise,
@@ -53,12 +55,7 @@ function Brand() {
   const site = useSite();
   return (
     <a className="brand" href="#top" aria-label={site.ui.homeAria(site.name)}>
-      <span className="brand-symbol" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      <span>{site.name}</span>
+      <Logo className="brand-logo" title={site.name} />
     </a>
   );
 }
@@ -288,7 +285,9 @@ export default function App() {
           <Projects contactHref={contactLink} onPick={setTopic} />
         )}
 
-        <Leads contactHref={contactLink} onPick={setTopic} />
+        {site.sections.leads && (
+          <Leads contactHref={contactLink} onPick={setTopic} />
+        )}
 
         {site.sections.trust && <Trust />}
 
@@ -415,6 +414,14 @@ export default function App() {
                         : undefined,
                     },
                     {
+                      icon: Send,
+                      label: "Telegram",
+                      value: site.contacts.telegram,
+                      href: site.contacts.telegram
+                        ? `https://t.me/+${site.contacts.telegram.replace(/\D/g, "")}`
+                        : undefined,
+                    },
+                    {
                       icon: Mail,
                       label: "Email",
                       value: site.contacts.email,
@@ -422,13 +429,22 @@ export default function App() {
                         ? `mailto:${site.contacts.email}`
                         : undefined,
                     },
-                  ].map((c) => (
+                  ]
+                    .filter((c) => c.value)
+                    .map((c) => (
                     <div className="contact-item" key={c.label}>
                       <c.icon size={20} strokeWidth={1.5} />
                       <div>
                         <span>{c.label}</span>
                         {c.value ? (
-                          <a href={c.href}>{c.value}</a>
+                          <a
+                            href={c.href}
+                            {...(c.href?.startsWith("http")
+                              ? { target: "_blank", rel: "noopener noreferrer" }
+                              : {})}
+                          >
+                            {c.value}
+                          </a>
                         ) : (
                           <span className="contact-placeholder">
                             {site.contacts.placeholder}

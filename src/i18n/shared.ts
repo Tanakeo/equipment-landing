@@ -5,15 +5,20 @@ export const sections = {
   expertise: true,
   grants: true,
   projects: true,
-  trust: true,
-  about: true,
-  reviews: true,
+  // Скрыты, пока нет данных: «Выберите задачу» повторяет выбор темы в форме,
+  // «Компания в фактах» и «Отзывы» пока из заглушек, «О компании» повторяет первый экран.
+  leads: false,
+  trust: false,
+  about: false,
+  reviews: false,
   faq: true,
   contacts: true,
 };
 export const contactDetails = {
-  phone: null as string | null,
-  whatsapp: null as string | null,
+  phone: "+7 776 333 00 11" as string | null,
+  whatsapp: "+7 776 333 00 11" as string | null,
+  // Telegram по номеру: ссылка t.me/+77763330011.
+  telegram: "+7 776 333 00 11" as string | null,
   email: null as string | null,
 };
 export const images = {
@@ -26,6 +31,10 @@ export const images = {
   materials: "/images/line-materials.webp",
   chemical: "/images/line-chemical.webp",
   other: "/images/line-robotics.webp",
+  // Реальные фото установок от заказчика.
+  projectPiles: "/images/project-piles.webp",
+  projectConcrete: "/images/project-concrete-plant.webp",
+  projectCages: "/images/project-cage-machine.webp",
 };
 
 // Кадры видео первого экрана: при прокрутке они сменяются, как в ролике.

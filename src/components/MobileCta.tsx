@@ -35,7 +35,13 @@ export default function MobileCta({ onPick }: { onPick: (topic: Topic) => void }
         <ArrowUpRight size={18} aria-hidden="true" />
       </a>
       {whatsapp && (
-        <a className="mobile-cta-wa" href={`https://wa.me/${whatsapp}`} aria-label="WhatsApp">
+        <a
+          className="mobile-cta-wa"
+          href={`https://wa.me/${whatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp"
+        >
           <MessageCircle size={22} aria-hidden="true" />
         </a>
       )}

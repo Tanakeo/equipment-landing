@@ -41,6 +41,18 @@ npm run preview
 
 Предыдущие варианты палитры отменены. Dev-переключение через `?palette=` удалено; архивные снимки предыдущего оформления остались в `docs/screenshots`.
 
+## Хостинг
+
+Сайт опубликован на Cloudflare Pages: https://equipment-landing.pages.dev.
+
+Обновляется сам при каждом пуше (`.github/workflows/deploy.yml`): ветка `main` — основной сайт, любая другая ветка — тестовая копия `https://<ветка>.equipment-landing.pages.dev`. Ход сборки — вкладка Actions на GitHub. Нужны секреты репозитория (Settings → Secrets and variables → Actions): `CLOUDFLARE_API_TOKEN` (права Cloudflare Pages: Edit), `CLOUDFLARE_ACCOUNT_ID` и `VITE_INQUIRY_ENDPOINT` (адрес скрипта заявок; без него форма работает в демо-режиме).
+
+Вручную: `npm run deploy` (вход `npx wrangler login` и файл `.env` с адресом скрипта заявок).
+
+## Логотип
+
+Логотип Commercial Resource перерисован в вектор из присланного изображения (`brand/logo-original.jpg`): `brand/` — SVG и PNG 3240 px для красного, тёмного и светлого фона, знак отдельно. На сайте — компонент `src/components/Logo.tsx`: текст берёт цвет темы, светлая часть стрелки задаётся `--logo-glint`. Шрифты логотипа — Poppins Black и Open Sans (OFL), в файлах переведены в контуры. Палитра сайта построена на фирменном красном: `--cta`/`--accent` в `src/styles.css`.
+
 ## Языки
 
 Переключатель в шапке: Русский, Қазақша, English, 中文 (упрощённый китайский). Это [Spring Dropdown](https://designbookmark.com/motion#db-spring-dropdown) от DesignBookmark, перенесённый на React: `LanguageSwitcher.tsx`, `springDropdownMotion.ts`, стили в `src/i18n/language-switcher.css`. Пружины и задержки — из `dropdown.js` оригинала; подъём блока и демонстрация в простое не перенесены. Фокус остаётся на кнопке: Enter, пробел или стрелки открывают меню, стрелки и Home/End перемещают выбор, Enter и пробел выбирают, Escape, Tab и клик снаружи закрывают. На телефоне в кнопке остаются значок и стрелка. При reduced motion переключение мгновенное. При первом визите берётся первый поддерживаемый язык из настроек браузера, иначе русский. Явный выбор сохраняется в `localStorage` под ключом `equipment-lang`. Меняются `<html lang>`, заголовок вкладки и meta description; введённые в форму значения сохраняются.

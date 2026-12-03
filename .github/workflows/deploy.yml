@@ -1,0 +1,43 @@
+# Publishes the site to Cloudflare Pages on every push.
+# main → https://equipment-landing.pages.dev (production)
+# any other branch → https://<branch>.equipment-landing.pages.dev (preview)
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   – token with "Cloudflare Pages: Edit" permission
+#   CLOUDFLARE_ACCOUNT_ID  – Cloudflare account id
+#   VITE_INQUIRY_ENDPOINT  – Google Apps Script URL for the request form
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+        env:
+          VITE_INQUIRY_ENDPOINT: ${{ secrets.VITE_INQUIRY_ENDPOINT }}
+
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name equipment-landing --branch ${{ github.ref_name }}

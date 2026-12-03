@@ -1,6 +1,6 @@
 import {
   ArrowUpRight, Bot, Briefcase, Calculator, Cog, Factory, FileText, Globe2,
-  Handshake, Image as ImageIcon, Info, Landmark, MessageCircle, MessagesSquare,
+  Handshake, HardHat, Info, Shovel, Landmark, MessageCircle, MessagesSquare,
   Percent, Search, Send, Users, Building2, Workflow,
 } from "lucide-react";
 import { useSite } from "../i18n";
@@ -23,21 +23,32 @@ function Heading({ eyebrow, title, text, id }: { eyebrow: string; title: string;
   );
 }
 
-const expertiseIcons = [Factory, Globe2, Bot, Workflow, Landmark, FileText, Handshake];
+const teamIcons = [Shovel, HardHat];
+const expertiseIcons = [Bot, Workflow];
 
 export function Expertise() {
   const site = useSite();
+  const expertise = site.expertise;
+  // In-house teams come first and carry a badge; the rest follow.
+  const cards = [
+    ...expertise.teamItems.map((item) => ({ ...item, team: true })),
+    ...expertise.items.map((item) => ({ ...item, team: false })),
+  ];
   return (
     <section id="expertise" className="section container" aria-labelledby="expertise-title">
-      <Heading id="expertise-title" {...site.expertise} />
+      <Heading id="expertise-title" eyebrow={expertise.eyebrow} title={expertise.title} text={expertise.text} />
       <ul className="expertise-grid">
-        {site.expertise.items.map((item, index) => {
-          const Icon = expertiseIcons[index] ?? Cog;
+        {cards.map((item, index) => {
+          const Icon = item.team ? teamIcons[index] ?? HardHat : expertiseIcons[index - expertise.teamItems.length] ?? Cog;
           return (
-            <li key={item.title}>
+            <li key={item.title} className={item.team ? "is-team" : undefined}>
               <div className="biz-card-top">
                 <span className="biz-icon"><Icon size={24} strokeWidth={1.6} aria-hidden="true" /></span>
-                <span className="biz-number" aria-hidden="true">{number(index)}</span>
+                {item.team ? (
+                  <span className="team-badge">{expertise.teamBadge}</span>
+                ) : (
+                  <span className="biz-number" aria-hidden="true">{number(index)}</span>
+                )}
               </div>
               <h3>{item.title}</h3>
               <p>{item.text}</p>
@@ -93,28 +104,28 @@ export function Projects({ contactHref, onPick }: CtaProps) {
     <section id="projects" className="section container" aria-labelledby="projects-title">
       <Heading id="projects-title" eyebrow={projects.eyebrow} title={projects.title} text={projects.text} />
       <div className="projects-grid">
-        {[0, 1, 2].map((index) => (
-          <article key={index} className="project-card">
+        {projects.items.map((project) => (
+          <article key={project.title} className="project-card">
             <div className="project-photo">
-              <ImageIcon size={34} strokeWidth={1.3} aria-hidden="true" />
-              <span>{projects.photo}</span>
-              <b>{projects.badge}</b>
+              <img src={project.image} alt={project.imageAlt} loading="lazy" decoding="async" width={1080} height={806} />
             </div>
             <div className="project-body">
-              <h3>{projects.name} {number(index)}</h3>
+              <h3>{project.title}</h3>
               <dl>
-                {projects.fields.map((field) => (
-                  <div key={field}>
-                    <dt>{field}</dt>
-                    <dd>{projects.pending}</dd>
-                  </div>
-                ))}
+                <div>
+                  <dt>{projects.industryLabel}</dt>
+                  <dd>{project.industry}</dd>
+                </div>
+                <div>
+                  <dt>{projects.equipmentLabel}</dt>
+                  <dd>{project.equipment}</dd>
+                </div>
               </dl>
             </div>
           </article>
         ))}
       </div>
-      <a className="button secondary projects-cta" href={contactHref} onClick={() => onPick("investment")}>
+      <a className="button primary projects-cta" href={contactHref} onClick={() => onPick("investment")}>
         {projects.button}
         <ArrowUpRight size={18} aria-hidden="true" />
       </a>

@@ -156,7 +156,7 @@ export default function Hero({
         .to(".hero-copy", { autoAlpha: 0, y: -70, duration: 0.3 }, 0.14)
         .to(".hero-scrim", { opacity: 0.35, duration: 0.3 }, 0.14)
         .fromTo(".hero-outro", { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.5)
-        .to(".hero-scrim", { opacity: 0.85, duration: 0.3 }, 0.5)
+        .to(".hero-shade", { opacity: 1, duration: 0.3 }, 0.46)
         .to({}, { duration: 0.2 });
     }, section);
     return () => context.revert();
@@ -192,6 +192,7 @@ export default function Hero({
           />
           {scrub && <canvas ref={canvas} aria-hidden="true" />}
           <div className="hero-scrim" aria-hidden="true" />
+          {scrub && <div className="hero-shade" aria-hidden="true" />}
         </div>
         <div className="hero-inner container">
           <div className="hero-copy">
