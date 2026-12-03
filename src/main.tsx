@@ -12,6 +12,8 @@ import "./loading-success.css";
 import "./faq-carousel.css";
 import "./review-dialog.css";
 import "./process-tabs.css";
+import "lenis/dist/lenis.css";
+import "./premium.css";
 import "./i18n/language-switcher.css";
 import "./i18n/language.css";
 ReactDOM.createRoot(document.getElementById("root")!).render(

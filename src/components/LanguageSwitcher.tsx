@@ -19,6 +19,13 @@ export default function LanguageSwitcher() {
   const trigger = useRef<HTMLButtonElement>(null);
   const controller = useRef<ReturnType<typeof mountSpringDropdown> | null>(null);
   const closeTimer = useRef(0);
+  // iOS Safari снимает фокус с кнопки ещё до нажатия на строку меню
+  // (preventDefault на pointerdown там фокус не удерживает). Пока палец
+  // на меню, такая потеря фокуса не должна закрывать список.
+  const pressingMenu = useRef(false);
+  // Касание выбирает строку по pointerup; следующий за ним click (если
+  // браузер его пришлёт) не должен выбирать второй раз.
+  const pickedByTouch = useRef(false);
 
   useLayoutEffect(() => {
     const instance = mountSpringDropdown(root.current!, selected);
@@ -97,7 +104,11 @@ export default function LanguageSwitcher() {
           if (open) hide();
           else show();
         }}
-        onBlur={hide}
+        onBlur={(event) => {
+          if (pressingMenu.current) return;
+          if (root.current?.contains(event.relatedTarget as Node)) return;
+          hide();
+        }}
         onKeyDown={(event) => {
           if (event.altKey || event.ctrlKey || event.metaKey) return;
           const { key } = event;
@@ -158,7 +169,22 @@ export default function LanguageSwitcher() {
         role="listbox"
         aria-label={site.ui.language}
         // Фокус не уходит с кнопки при нажатии на строку.
-        onPointerDown={(event) => event.preventDefault()}
+        onPointerDown={(event) => {
+          // Только для мыши: на iPhone и iPad preventDefault на касании
+          // отменяет click целиком. Для касания фокус держит pressingMenu.
+          if (event.pointerType === "mouse") event.preventDefault();
+          pressingMenu.current = true;
+          const release = () => {
+            // После click: он приходит сразу за pointerup.
+            setTimeout(() => {
+              pressingMenu.current = false;
+            }, 0);
+            document.removeEventListener("pointerup", release, true);
+            document.removeEventListener("pointercancel", release, true);
+          };
+          document.addEventListener("pointerup", release, true);
+          document.addEventListener("pointercancel", release, true);
+        }}
       >
         <i className="dropdown-highlight" aria-hidden="true" />
         {codes.map((code, index) => (
@@ -171,8 +197,21 @@ export default function LanguageSwitcher() {
             style={{ height: ROW }}
             onPointerEnter={() => setActive(index)}
             onPointerMove={() => setActive(index)}
+            onPointerUp={(event) => {
+              if (event.pointerType === "mouse") return;
+              pickedByTouch.current = true;
+              select(index);
+              trigger.current?.focus({ preventScroll: true });
+              setTimeout(() => {
+                pickedByTouch.current = false;
+              }, 400);
+            }}
             onClick={() => {
-              if (open) select(index);
+              if (pickedByTouch.current) return;
+              if (open || pressingMenu.current) select(index);
+              // Вернуть фокус кнопке, если iOS его снял: клавиатура и
+              // закрытие по нажатию снаружи продолжат работать.
+              trigger.current?.focus({ preventScroll: true });
             }}
           >
             <span className="dropdown-mark" aria-hidden="true">

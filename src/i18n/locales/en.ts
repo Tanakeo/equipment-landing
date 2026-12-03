@@ -1,15 +1,18 @@
 import type { SiteContent } from "./ru";
 import { contactDetails, images, sections } from "../shared";
+import type { Topic } from "../../services/inquiries";
 
 const en: SiteContent = {
   meta: {
-    title: "Company Name — industrial equipment for your business",
-    description:
-      "Selection and delivery of industrial equipment from China to Kazakhstan. Support in preparing projects for government grant programmes.",
+    "title": "Commercial Resource — turnkey manufacturing launch",
+    "description": "Turnkey launch and scaling of manufacturing businesses: industrial equipment sourcing and supply from global manufacturers, launch support and help securing government funding."
   },
-  name: "Company Name",
-  tagline: "Solutions for your manufacturing",
+  name: "Commercial Resource",
+  tagline: "Your partner for launching and growing production",
   ui: {
+    getConsultation: "Get a consultation",
+    chooseEquipment: "Find equipment",
+    topicLabel: "What are you interested in?",
     ratingLabels: [
       "Select a rating",
       "Very poor",
@@ -20,14 +23,9 @@ const en: SiteContent = {
     ],
     discussSelection: "Discuss your options",
     directions: "Equipment categories",
-    imageEyebrow: "TECHNOLOGY THAT BECOMES OPPORTUNITY",
-    heroFootnote: "Built around your business, not the other way round.",
-    origin: "China",
-    destination: "Kazakhstan",
-    processNote: "From the first conversation\nto arranging delivery",
-    artCaption: "IDEA → PROJECT → OPPORTUNITY",
-    aboutCaption: "Focus on the task. Respect for detail.",
-    meet: "Get to know us",
+    processNote: "From analysing the idea\nto a working production",
+    aboutCaption: "Technology. Planning. Attention to detail.",
+    meet: "Discuss working together",
     leaveReview: "Leave a review",
     exampleReview: "Sample review",
     browserReview: "In this browser",
@@ -44,6 +42,11 @@ const en: SiteContent = {
       "What do you plan to produce? What equipment are you looking for?",
     prepareInquiry: "Prepare inquiry",
     inquiryPrepared: "Prepared",
+    sendInquiry: "Send request",
+    inquirySent: "Sent",
+    inquirySuccess: "Thank you! Your request has been sent. We will get back to you during business hours.",
+    inquirySendError: "We couldn’t send your request. Please try again or contact us by phone or WhatsApp.",
+    consentNote: "By sending this request, you agree to the processing of your personal data.",
     pending: "Checking…",
     nameError: "Please enter your name.",
     contactError: "Please enter a valid phone number or email address.",
@@ -66,7 +69,6 @@ const en: SiteContent = {
     selectionAria: (title: string) =>
       `Discuss your options: ${title}`,
     phoneLabel: "Phone",
-    themeChoice: "Theme selection",
     openNavigation: "Open navigation",
     closeNavigation: "Close navigation",
     sectionsButton: "Sections",
@@ -85,33 +87,69 @@ const en: SiteContent = {
     enableLightTheme: "Switch to light theme",
     storageError:
       "We couldn’t save your review. Check that your browser allows data storage.",
-    lightTheme: "Light theme",
-    lampHint: "Pull to change\nthe theme",
   },
   navigation: [
-    { id: "top", label: "Home" },
-    { id: "equipment", label: "Equipment" },
-    { id: "process", label: "How we work" },
-    { id: "grants", label: "Grants" },
-    { id: "reviews", label: "Reviews" },
-    { id: "contacts", label: "Contacts" },
+    {
+      "id": "top",
+      "label": "Home"
+    },
+    {
+      "id": "process",
+      "label": "Stages"
+    },
+    {
+      "id": "expertise",
+      "label": "Expertise"
+    },
+    {
+      "id": "equipment",
+      "label": "Equipment"
+    },
+    {
+      "id": "grants",
+      "label": "Funding"
+    },
+    {
+      "id": "projects",
+      "label": "Projects"
+    },
+    {
+      "id": "contacts",
+      "label": "Contact"
+    }
   ],
   sections,
   hero: {
-    rollLead: "Equipment for",
-    rollPhrases: [
-      "food production",
-      "packaging production",
-      "building materials production",
+    "eyebrow": "YOUR TECHNOLOGY AND CONSULTING PARTNER",
+    "title": "We launch and scale manufacturing, turnkey",
+    "accent": "turnkey",
+    "subtitle": "We source and supply industrial equipment from global manufacturers, support plant launches and help businesses attract government funding.",
+    "image": images.hero,
+    "imageAlt": "An automated production line with industrial robots and a conveyor",
+    "stageLabel": "Illustrative image",
+    "chips": [
+      "Funding",
+      "Equipment",
+      "Launch"
     ],
-    rollFinal: "your business",
-    eyebrow: "FROM CHINA. FOR BUSINESSES IN KAZAKHSTAN.",
-    title: "Industrial\nequipment\nfrom China to Kazakhstan",
-    subtitle: "Equipment sourcing and delivery tailored to your business needs",
-    image: images.hero,
-    imageAlt: "Industrial equipment in a bright production workshop",
-    caption: "From a production idea to the right equipment.",
-    note: "Selection. Agreement. Delivery.",
+    "benefits": [
+      {
+        "title": "Turnkey",
+        "text": "From idea analysis to launch and ongoing support"
+      },
+      {
+        "title": "Global manufacturers",
+        "text": "Equipment sourced from different countries"
+      },
+      {
+        "title": "Funding",
+        "text": "Help with government support programmes"
+      },
+      {
+        "title": "One partner",
+        "text": "Technology, supply and consulting together"
+      }
+    ]
   },
   equipment: {
     eyebrow: "CATEGORIES",
@@ -122,8 +160,7 @@ const en: SiteContent = {
       {
         title: "Packaging production",
         image: images.packaging,
-        imageAlt:
-          "Illustration of a packaging machine with a conveyor and a roll of film",
+        imageAlt: "A packaging machine with a film roll and conveyor",
         text: "Equipment for packaging manufacturing, filling and packing.",
         icon: "package",
         tag: "Packing and filling",
@@ -131,8 +168,7 @@ const en: SiteContent = {
       {
         title: "Food production",
         image: images.food,
-        imageAlt:
-          "Illustration of a food processing unit with a stainless steel tank",
+        imageAlt: "A food production line with stainless steel tanks",
         text: "Solutions for processing raw materials and manufacturing food products.",
         icon: "wheat",
         tag: "Processing and production",
@@ -140,7 +176,7 @@ const en: SiteContent = {
       {
         title: "Building materials",
         image: images.materials,
-        imageAlt: "Illustration of equipment for making concrete blocks",
+        imageAlt: "A press for making concrete blocks",
         text: "Equipment for manufacturing building materials and construction products.",
         icon: "blocks",
         tag: "Materials and products",
@@ -148,7 +184,7 @@ const en: SiteContent = {
       {
         title: "Chemical production",
         image: images.chemical,
-        imageAlt: "Illustration of an enclosed industrial mixing unit",
+        imageAlt: "Chemical reactors with agitators and pipework",
         text: "Equipment selection based on your product and manufacturing process.",
         icon: "flask",
         tag: "Mixing and processing",
@@ -156,7 +192,7 @@ const en: SiteContent = {
       {
         title: "Other industries",
         image: images.other,
-        imageAlt: "Illustration of a robotic production cell",
+        imageAlt: "An industrial robot next to a CNC machining centre",
         text: "Tell us what you want to produce. Together we’ll define what to look for.",
         icon: "settings",
         tag: "Tailored to your task",
@@ -164,55 +200,168 @@ const en: SiteContent = {
     ],
   },
   process: {
-    eyebrow: "HOW WE WORK",
-    title: "A clear process.\nAt every step.",
-    stageLabel: "Stage",
-    items: [
+    "eyebrow": "END-TO-END BUSINESS SUPPORT",
+    "title": "From an idea to your own production",
+    "stageLabel": "Stage",
+    "items": [
       {
-        label: "Discussion",
-        title: "We discuss your\nproduction goals.",
-        text: "We clarify what you plan to produce, your process requirements and your starting conditions.",
-        detail: "First, we discuss materials, output and premises. If you only have an idea, we can start there.",
+        "label": "Idea & market",
+        "title": "We analyse your idea\nand the market.",
+        "text": "We work out what you want to produce, for whom and under what conditions.",
+        "detail": "We discuss the product, raw materials, output and premises. If you only have an idea, we start there."
       },
       {
-        label: "Selection",
-        title: "We select equipment\nto suit your needs.",
-        text: "We review options from China and compare them against the needs of your production.",
-        detail: "We discuss specifications and configuration before agreeing on a suitable solution.",
+        "label": "Funding",
+        "title": "We identify funding\nprogrammes.",
+        "text": "We look at which government support measures may suit your project.",
+        "detail": "We help with the business plan and application. The programme organiser makes the decision; approval is not guaranteed."
       },
       {
-        label: "Agreement",
-        title: "We agree on the solution\nand delivery terms.",
-        text: "We discuss specifications, configuration and terms, and finalise all agreements before delivery.",
-        detail: "We clarify the selected option before arranging equipment delivery.",
+        "label": "Equipment",
+        "title": "We select\nthe equipment.",
+        "text": "We compare solutions from manufacturers in different countries against your production needs.",
+        "detail": "We discuss specifications, configuration and automation options."
       },
       {
-        label: "Delivery",
-        title: "We arrange delivery\nto Kazakhstan.",
-        text: "We agree on how the equipment will be delivered to Kazakhstan and stay in touch throughout the project.",
-        detail: "Delivery arrangements and terms are agreed for each project after the solution is confirmed.",
+        "label": "Delivery",
+        "title": "We arrange\ninternational delivery.",
+        "text": "We agree on the terms and procedure for delivering equipment to your site.",
+        "detail": "Timelines and terms are set for each project and agreed before delivery."
       },
-    ],
+      {
+        "label": "Installation & launch",
+        "title": "We support installation\nand production launch.",
+        "text": "We help you get from delivered equipment to a working line.",
+        "detail": "The scope of installation and commissioning work is agreed for each project."
+      },
+      {
+        "label": "Ongoing support",
+        "title": "We stay with you\nafter launch.",
+        "text": "We discuss operation, upgrades and expansion of your production.",
+        "detail": "When it is time to scale, we help you plan the next stage."
+      }
+    ]
   },
-  grants: {
-    eyebrow: "OPPORTUNITIES TO GROW",
-    title: "Big plans\nstart with preparation.",
-    text: "We help you prepare your project to apply for government grants. Let’s discuss your idea, your initial data and possible next steps.",
-    note: "Eligibility terms depend on the programme. The organiser decides whether to grant support — approval is not guaranteed.",
-    button: "Discuss grant opportunities",
+  expertise: {
+    "eyebrow": "OUR EXPERTISE",
+    "title": "More than equipment. The whole production journey.",
+    "text": "We are experts in the areas that make up launching and growing a manufacturing business.",
+    "teamBadge": "In-house team",
+    "teamItems": [
+      { "title": "Earthworks", "text": "We prepare sites for production with our own earthworks specialists." },
+      { "title": "Construction works", "text": "Our own team builds and prepares facilities for equipment installation." }
+    ],
+    "items": [
+      {
+        "title": "Automation and modernisation",
+        "text": "We find ways to upgrade existing processes and raise the level of automation."
+      },
+      {
+        "title": "Technology consulting",
+        "text": "We examine the technology, process requirements and parameters of the future line."
+      }
+    ]
+  },
+  funding: {
+    "eyebrow": "GOVERNMENT BUSINESS SUPPORT",
+    "title": "Subsidies, grants and preferential financing",
+    "text": "We help entrepreneurs understand support measures and get their projects ready to apply.",
+    "items": [
+      {
+        "title": "Programme selection",
+        "text": "We match government funding programmes to your project."
+      },
+      {
+        "title": "Subsidies and grants",
+        "text": "We support you in obtaining subsidies and grants."
+      },
+      {
+        "title": "Preferential financing",
+        "text": "We assist in attracting preferential financing."
+      },
+      {
+        "title": "Business plans and investment projects",
+        "text": "We prepare business plans and investment projects."
+      },
+      {
+        "title": "Consultations",
+        "text": "We advise on government support measures."
+      },
+      {
+        "title": "Applications",
+        "text": "We support entrepreneurs as they submit applications."
+      }
+    ],
+    "note": "Eligibility depends on the programme. The organiser decides whether to grant support; approval is not guaranteed.",
+    "button": "See available programmes"
+  },
+  projects: {
+    eyebrow: "COMPLETED PROJECTS",
+    title: "Equipment on site",
+    text: "Real installations we have worked with. We’ll share details on each project during a consultation.",
+    industryLabel: "Industry",
+    equipmentLabel: "Equipment",
+    items: [
+      { title: "Pile production", industry: "Construction, precast concrete", equipment: "Pile casting line with a gantry machine", image: images.projectPiles, imageAlt: "Production hall with pile moulds and a gantry machine" },
+      { title: "Concrete plant", industry: "Construction", equipment: "Concrete batching plant, 120 m³/h", image: images.projectConcrete, imageAlt: "Concrete batching plant with two silos on a construction site" },
+      { title: "Pile cages", industry: "Construction, precast concrete", equipment: "Reinforcement cage winding machine", image: images.projectCages, imageAlt: "Close-up of a reinforcement cage winding machine" },
+    ],
+    button: "Discuss your project",
+  },
+  trust: {
+    "eyebrow": "WHY YOU CAN TRUST US",
+    "title": "The company in facts",
+    "text": "This section is reserved for confirmed company data. Figures and names will appear once verified.",
+    "badge": "Data to be added",
+    "numbers": [
+      "completed projects",
+      "years of experience",
+      "supply countries",
+      "industries"
+    ],
+    "blocks": [
+      {
+        "title": "Supply geography",
+        "text": "Countries that equipment is supplied from and delivered to."
+      },
+      {
+        "title": "Partners and manufacturers",
+        "text": "Companies with confirmed cooperation."
+      },
+      {
+        "title": "Clients",
+        "text": "Businesses that have agreed to be named."
+      },
+      {
+        "title": "Expert team",
+        "text": "Specialists, their roles and experience."
+      }
+    ]
+  },
+  leads: {
+    eyebrow: "WHERE TO START",
+    title: "Choose your task",
+    items: [
+      { topic: "consultation" as Topic, title: "Free consultation", text: "We discuss your idea and suggest where to begin.", button: "Get a free consultation" },
+      { topic: "launchCost" as Topic, title: "Launch cost", text: "We collect the inputs needed to estimate your production.", button: "Estimate launch cost" },
+      { topic: "equipment" as Topic, title: "Equipment", text: "We select industrial equipment for your product.", button: "Find equipment" },
+      { topic: "funding" as Topic, title: "Funding", text: "We tell you about available government programmes.", button: "Explore programmes" },
+      { topic: "investment" as Topic, title: "Investment project", text: "We discuss the project, business plan and next steps.", button: "Discuss a project" },
+    ],
+    whatsapp: "Contact us on WhatsApp",
+    whatsappPending: "WhatsApp: number to be added",
   },
   about: {
-    eyebrow: "ABOUT THE COMPANY",
-    title: "First, we listen.\nThen we propose.",
-    text: "We build our work around business needs. We help you make sense of equipment options and make an informed decision for your production.",
-    second:
-      "Clear agreements, attention to detail and open dialogue at every stage matter to us.",
-    image: images.about,
-    imageAlt: "An engineer working with production equipment",
+    "eyebrow": "ABOUT US",
+    "title": "A partner for growing\nyour production.",
+    "text": "We source and supply industrial equipment internationally from manufacturers in different countries, and we support businesses as they launch, modernise and scale.",
+    "second": "We want you to have more than a machine: a clear path to a working production, with technology, funding and support.",
+    "image": images.about,
+    "imageAlt": "A modern production hall with automated lines"
   },
   reviews: {
     eyebrow: "FEEDBACK",
-    title: "Your experience matters.",
+    title: "Client reviews",
     text: "This section is for impressions of working together. For now it shows layout samples. You can add your own review in this browser.",
     demoNote: "Demo mode: your review is saved in this browser only",
     seeds: [
@@ -303,7 +452,7 @@ const en: SiteContent = {
       "Your inquiry has been prepared in demo mode. The details were checked but not sent: the inquiry service is not connected yet.",
   },
   footer: {
-    description: "Equipment for your business’s next step.",
+    description: "Launching, modernising and scaling production: equipment, technology and funding.",
     legal: "Space for company legal details",
     copyright: "Preliminary template",
   },

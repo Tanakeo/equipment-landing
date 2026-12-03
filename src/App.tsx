@@ -1,28 +1,34 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
-  ArrowRight,
-  ArrowDown,
   Check,
   Star,
   Plus,
   Phone,
   MessageCircle,
   Mail,
-  Globe2,
-  FileCheck2,
   Info,
+  Send,
 } from "lucide-react";
 import { useLocale, useSite } from "./i18n";
 import LanguageSwitcher from "./components/LanguageSwitcher";
-import Lamp from "./components/Lamp";
+import Hero from "./components/Hero";
+import Logo from "./components/Logo";
+import MobileCta from "./components/MobileCta";
+import {
+  Expertise,
+  Funding,
+  Leads,
+  Projects,
+  Trust,
+} from "./components/BusinessSections";
 import RubberDock from "./components/RubberDock";
-import WordRoll from "./components/WordRoll";
 import WeightWave from "./components/WeightWave";
 import ReviewDialog from "./components/ReviewDialog";
 import { getReviews } from "./services/reviews";
 import type { Review } from "./services/reviews";
-import { submitInquiry } from "./services/inquiries";
+import { inquiriesLive, submitInquiry } from "./services/inquiries";
+import type { Topic } from "./services/inquiries";
 import ThemeToggle from "./components/ThemeToggle";
 import SpringyInput from "./components/SpringyInput";
 import EquipmentShowcase from "./components/EquipmentShowcase";
@@ -31,7 +37,7 @@ import FaqCarousel from "./components/FaqCarousel";
 import ProcessTabs from "./components/ProcessTabs";
 import { useSubmissionFeedback } from "./hooks/useSubmissionFeedback";
 import { useTheme } from "./hooks/useTheme";
-import { MOBILE_QUERY, useMediaQuery } from "./hooks/useMediaQuery";
+import { startScrollMotion } from "./motion/scrollMotion";
 
 const Arrow = () => (
   <ArrowUpRight size={18} strokeWidth={1.7} aria-hidden="true" />
@@ -49,12 +55,7 @@ function Brand() {
   const site = useSite();
   return (
     <a className="brand" href="#top" aria-label={site.ui.homeAria(site.name)}>
-      <span className="brand-symbol" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      <span>{site.name}</span>
+      <Logo className="brand-logo" title={site.name} />
     </a>
   );
 }
@@ -65,8 +66,16 @@ type InquiryErrors = {
   task?: "taskError";
 };
 
-function InquiryForm() {
+function InquiryForm({
+  topic,
+  onTopic,
+}: {
+  topic: Topic;
+  onTopic: (topic: Topic) => void;
+}) {
   const site = useSite();
+  const { locale } = useLocale();
+  const [startedAt] = useState(() => Date.now());
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [status, setStatus] = useState<"prepared" | "failed" | null>(null);
   const failed = status === "failed";
@@ -78,7 +87,8 @@ function InquiryForm() {
       data = new FormData(form);
     const name = String(data.get("name") || "").trim(),
       contact = String(data.get("contact") || "").trim(),
-      task = String(data.get("task") || "").trim();
+      task = String(data.get("task") || "").trim(),
+      website = String(data.get("website") || "");
     const next: InquiryErrors = {};
     if (!name) next.name = "nameError";
     if (!(
@@ -98,8 +108,11 @@ function InquiryForm() {
       return;
     }
     await feedback.run(
-      () => submitInquiry({ name, contact, task }),
-      () => setStatus("prepared"),
+      () => submitInquiry({ topic, name, contact, task, locale, website, startedAt }),
+      () => {
+        setStatus("prepared");
+        if (inquiriesLive) form.reset();
+      },
       () => setStatus("failed"),
     );
   }
@@ -109,6 +122,24 @@ function InquiryForm() {
         <h3>{site.ui.inquiryTitle}</h3>
         <span>{site.ui.inquirySubtitle}</span>
       </div>
+      <fieldset className="topic-picker">
+        <legend>{site.ui.topicLabel}</legend>
+        {site.leads.items.map((item) => (
+          <label key={item.topic}>
+            <input
+              type="radio"
+              name="topic"
+              value={item.topic}
+              checked={topic === item.topic}
+              onChange={() => {
+                onTopic(item.topic);
+                setStatus(null);
+              }}
+            />
+            <span>{item.title}</span>
+          </label>
+        ))}
+      </fieldset>
       <div className="form-row">
         <div>
           <SpringyInput
@@ -164,20 +195,35 @@ function InquiryForm() {
           {site.ui[errors.task]}
         </span>
       )}
+      {/* Hidden from people; bots that fill it are ignored by the server. */}
+      <input
+        className="form-trap"
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
       <LoadingSuccessButton
         phase={feedback.phase}
-        label={site.ui.prepareInquiry}
+        label={inquiriesLive ? site.ui.sendInquiry : site.ui.prepareInquiry}
         loadingLabel={site.ui.pending}
-        successLabel={site.ui.inquiryPrepared}
+        successLabel={inquiriesLive ? site.ui.inquirySent : site.ui.inquiryPrepared}
       />
       <p className="form-note">
         <Info size={15} />
-        {site.contacts.demoNote}
+        {inquiriesLive ? site.ui.consentNote : site.contacts.demoNote}
       </p>
       {status && (
         <p className="form-result" role={failed ? "alert" : "status"}>
           {failed ? <Info size={20} /> : <Check size={20} />}
-          {failed ? site.ui.inquiryError : site.contacts.success}
+          {failed
+            ? inquiriesLive
+              ? site.ui.inquirySendError
+              : site.ui.inquiryError
+            : inquiriesLive
+              ? site.ui.inquirySuccess
+              : site.contacts.success}
         </p>
       )}
     </form>
@@ -188,10 +234,11 @@ export default function App() {
   const site = useSite();
   const { locale } = useLocale();
   const { theme, changeTheme } = useTheme();
-  const mobile = useMediaQuery(MOBILE_QUERY);
+  const [topic, setTopic] = useState<Topic>("consultation");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [reviews, setReviews] = useState<Review[]>(getReviews);
   const [reviewNotice, setReviewNotice] = useState(false);
+  useEffect(() => startScrollMotion(), []);
   useEffect(() => {
     function storage(e: StorageEvent) {
       if (e.key === "equipment-reviews-v1") setReviews(getReviews());
@@ -213,140 +260,36 @@ export default function App() {
           <Brand />
           <div className="header-actions">
             <LanguageSwitcher />
-            {mobile && <ThemeToggle theme={theme} onChange={changeTheme} />}
+            <ThemeToggle theme={theme} onChange={changeTheme} />
           </div>
         </div>
       </header>
       <RubberDock items={navigation} blocked={dialogOpen} />
+      <MobileCta onPick={setTopic} />
       <main id="main">
-        <section id="top" className="hero container">
-          {!mobile && <Lamp onChange={changeTheme} />}
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span className="blue-dot" />
-              {site.hero.eyebrow}
-            </p>
-            <h1
-              aria-label={site.hero.title.replaceAll(
-                "\n",
-                locale === "zh" ? "" : " ",
-              )}
-            >
-              {site.hero.title.split("\n").map((line, i, lines) => (
-                <span
-                  className={
-                    i < lines.length - 1 ? "hero-title-word" : undefined
-                  }
-                  key={i}
-                >
-                  {line}
-                  {i < lines.length - 1 && (
-                    <>
-                      {locale !== "zh" && " "}
-                      <br />
-                    </>
-                  )}
-                </span>
-              ))}
-            </h1>
-            <p className="hero-subtitle">{site.hero.subtitle}</p>
-            <WordRoll key={locale} />
-            <div className="hero-actions">
-              <a className="button primary" href={contactLink}>
-                {site.ui.discussSelection}
-                <Arrow />
-              </a>
-              {site.sections.equipment && (
-                <a className="text-link" href="#equipment">
-                  {site.ui.directions}
-                  <ArrowDown size={17} />
-                </a>
-              )}
-            </div>
-          </div>
-          <figure className="hero-visual">
-            <img
-              src={site.hero.image}
-              alt={site.hero.imageAlt}
-              fetchPriority="high"
-            />
-            <div className="image-scrim" />
-            <figcaption>
-              <div>
-                <span className="image-eyebrow">{site.ui.imageEyebrow}</span>
-                <p>{site.hero.caption}</p>
-              </div>
-              <span className="image-label">
-                <span />
-                {site.hero.note}
-              </span>
-            </figcaption>
-            <span className="image-corner">
-              <ArrowUpRight size={22} />
-            </span>
-          </figure>
-          <div className="hero-footnote">
-            <span>{site.ui.heroFootnote}</span>
-            <span>
-              <Globe2 size={16} />
-              {site.ui.origin} <ArrowRight size={14} /> {site.ui.destination}
-            </span>
-          </div>
-        </section>
+        <Hero contactHref={contactLink} onPick={setTopic} />
+
+        {site.sections.process && <ProcessTabs />}
+
+        {site.sections.expertise && <Expertise />}
 
         {site.sections.equipment && (
           <EquipmentShowcase contactHref={contactLink} />
         )}
 
-        {site.sections.process && <ProcessTabs />}
-
         {site.sections.grants && (
-          <section id="grants" className="container grants-wrap">
-            <div className="grants-panel">
-              <div className="grants-copy">
-                <p className="eyebrow">{site.grants.eyebrow}</p>
-                <h2>
-                  <Lines text={site.grants.title} />
-                </h2>
-                <p className="grants-description">{site.grants.text}</p>
-                <a className="button primary" href={contactLink}>
-                  {site.grants.button}
-                  <Arrow />
-                </a>
-                <p className="fine-print">{site.grants.note}</p>
-              </div>
-              <div className="grant-art" aria-hidden="true">
-                <div className="grant-orbit orbit-one" />
-                <div className="grant-orbit orbit-two" />
-                <div className="paper paper-back" />
-                <div className="paper paper-front">
-                  <div className="paper-icon">
-                    <FileCheck2 size={35} strokeWidth={1.35} />
-                  </div>
-                  <div className="paper-line long" />
-                  <div className="paper-line" />
-                  <div className="paper-rule" />
-                  <div className="paper-item">
-                    <Check size={15} />
-                    <i />
-                  </div>
-                  <div className="paper-item">
-                    <Check size={15} />
-                    <i />
-                  </div>
-                  <div className="paper-item">
-                    <Check size={15} />
-                    <i />
-                  </div>
-                  <div className="paper-stamp">
-                    <ArrowUpRight size={30} />
-                  </div>
-                </div>
-                <span className="art-caption">{site.ui.artCaption}</span>
-              </div>
-            </div>
-          </section>
+          <Funding contactHref={contactLink} onPick={setTopic} />
         )}
+
+        {site.sections.projects && (
+          <Projects contactHref={contactLink} onPick={setTopic} />
+        )}
+
+        {site.sections.leads && (
+          <Leads contactHref={contactLink} onPick={setTopic} />
+        )}
+
+        {site.sections.trust && <Trust />}
 
         {site.sections.about && (
           <section id="about" className="section container about-section">
@@ -471,6 +414,14 @@ export default function App() {
                         : undefined,
                     },
                     {
+                      icon: Send,
+                      label: "Telegram",
+                      value: site.contacts.telegram,
+                      href: site.contacts.telegram
+                        ? `https://t.me/+${site.contacts.telegram.replace(/\D/g, "")}`
+                        : undefined,
+                    },
+                    {
                       icon: Mail,
                       label: "Email",
                       value: site.contacts.email,
@@ -478,13 +429,22 @@ export default function App() {
                         ? `mailto:${site.contacts.email}`
                         : undefined,
                     },
-                  ].map((c) => (
+                  ]
+                    .filter((c) => c.value)
+                    .map((c) => (
                     <div className="contact-item" key={c.label}>
                       <c.icon size={20} strokeWidth={1.5} />
                       <div>
                         <span>{c.label}</span>
                         {c.value ? (
-                          <a href={c.href}>{c.value}</a>
+                          <a
+                            href={c.href}
+                            {...(c.href?.startsWith("http")
+                              ? { target: "_blank", rel: "noopener noreferrer" }
+                              : {})}
+                          >
+                            {c.value}
+                          </a>
                         ) : (
                           <span className="contact-placeholder">
                             {site.contacts.placeholder}
@@ -495,7 +455,7 @@ export default function App() {
                   ))}
                 </div>
               </div>
-              <InquiryForm />
+              <InquiryForm topic={topic} onTopic={setTopic} />
             </div>
           </section>
         )}

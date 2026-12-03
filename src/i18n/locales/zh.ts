@@ -1,26 +1,24 @@
 import type { SiteContent } from "./ru";
 import { contactDetails, images, sections } from "../shared";
+import type { Topic } from "../../services/inquiries";
 
 const zh: SiteContent = {
   meta: {
-    title: "公司名称 — 为您的生产提供设备",
-    description:
-      "面向哈萨克斯坦企业的中国生产设备选型与供应。协助企业做好政府资助项目的申报准备。",
+    "title": "Commercial Resource — 生产项目交钥匙服务",
+    "description": "生产项目交钥匙启动与扩产：从全球制造商处选型并供应工业设备，协助投产，并帮助企业争取政府资金支持。"
   },
-  name: "公司名称",
-  tagline: "为您的生产提供解决方案",
+  name: "Commercial Resource",
+  tagline: "助您启动和发展生产的合作伙伴",
   ui: {
+    getConsultation: "获取咨询",
+    chooseEquipment: "设备选型",
+    topicLabel: "您关注哪方面？",
     ratingLabels: ["请选择评分", "很差", "较差", "一般", "良好", "非常好"],
     discussSelection: "咨询设备选型",
     directions: "设备类别",
-    imageEyebrow: "让技术成为发展机遇",
-    heroFootnote: "让设备适应业务需求，而非让业务迁就设备。",
-    origin: "中国",
-    destination: "哈萨克斯坦",
-    processNote: "从首次沟通\n到安排供货",
-    artCaption: "构想 → 项目 → 机遇",
-    aboutCaption: "关注需求，重视细节。",
-    meet: "进一步了解我们",
+    processNote: "从构想分析\n到生产线运转",
+    aboutCaption: "技术。测算。注重细节。",
+    meet: "洽谈合作",
     leaveReview: "撰写评价",
     exampleReview: "评价示例",
     browserReview: "保存于本浏览器",
@@ -35,6 +33,11 @@ const zh: SiteContent = {
     taskPlaceholder: "您计划生产什么？需要哪类设备？",
     prepareInquiry: "生成咨询申请",
     inquiryPrepared: "已生成",
+    sendInquiry: "提交咨询",
+    inquirySent: "已提交",
+    inquirySuccess: "感谢！您的咨询已提交，我们将在工作时间内与您联系。",
+    inquirySendError: "提交失败，请重试，或通过电话或 WhatsApp 联系我们。",
+    consentNote: "提交即表示您同意我们处理您的个人信息。",
     pending: "正在核对…",
     nameError: "请填写您的姓名。",
     contactError: "请填写有效的电话号码或电子邮箱。",
@@ -57,7 +60,6 @@ const zh: SiteContent = {
     selectionAria: (title: string) =>
       `咨询设备选型：${title}`,
     phoneLabel: "电话",
-    themeChoice: "主题选择",
     openNavigation: "打开导航",
     closeNavigation: "关闭导航",
     sectionsButton: "目录",
@@ -75,29 +77,69 @@ const zh: SiteContent = {
     enableDarkTheme: "切换到深色主题",
     enableLightTheme: "切换到浅色主题",
     storageError: "无法保存评价。请检查浏览器是否允许存储数据。",
-    lightTheme: "浅色主题",
-    lampHint: "拉一下\n切换主题",
   },
   navigation: [
-    { id: "top", label: "首页" },
-    { id: "equipment", label: "设备" },
-    { id: "process", label: "合作流程" },
-    { id: "grants", label: "政府资助" },
-    { id: "reviews", label: "客户评价" },
-    { id: "contacts", label: "联系我们" },
+    {
+      "id": "top",
+      "label": "首页"
+    },
+    {
+      "id": "process",
+      "label": "服务流程"
+    },
+    {
+      "id": "expertise",
+      "label": "专业能力"
+    },
+    {
+      "id": "equipment",
+      "label": "设备"
+    },
+    {
+      "id": "grants",
+      "label": "资金支持"
+    },
+    {
+      "id": "projects",
+      "label": "项目案例"
+    },
+    {
+      "id": "contacts",
+      "label": "联系我们"
+    }
   ],
   sections,
   hero: {
-    rollLead: "设备适用于",
-    rollPhrases: ["食品生产", "包装生产", "建材生产"],
-    rollFinal: "您的生产项目",
-    eyebrow: "中国设备，服务哈萨克斯坦企业",
-    title: "生产设备\n从中国\n到哈萨克斯坦",
-    subtitle: "根据您的业务需求，提供设备选型与供应服务",
-    image: images.hero,
-    imageAlt: "明亮生产车间内的工业设备",
-    caption: "从生产构想，到合适的设备。",
-    note: "选型 · 确认 · 供货",
+    "eyebrow": "技术与咨询合作伙伴",
+    "title": "交钥匙启动并扩展您的生产项目",
+    "accent": "您的生产项目",
+    "subtitle": "我们从全球制造商处选型并供应工业设备，协助企业投产，并帮助企业争取政府资金支持。",
+    "image": images.hero,
+    "imageAlt": "配有工业机器人和输送线的自动化生产线",
+    "stageLabel": "示意图片",
+    "chips": [
+      "资金支持",
+      "设备",
+      "投产"
+    ],
+    "benefits": [
+      {
+        "title": "交钥匙服务",
+        "text": "从构想分析到投产及后续支持"
+      },
+      {
+        "title": "全球制造商",
+        "text": "从不同国家选型设备"
+      },
+      {
+        "title": "资金支持",
+        "text": "协助申请政府扶持项目"
+      },
+      {
+        "title": "一个合作伙伴",
+        "text": "技术、供货与咨询一体化"
+      }
+    ]
   },
   equipment: {
     eyebrow: "设备类别",
@@ -107,7 +149,7 @@ const zh: SiteContent = {
       {
         title: "包装生产",
         image: images.packaging,
-        imageAlt: "配有输送带和薄膜卷的包装机示意图",
+        imageAlt: "配有薄膜卷和输送带的包装机",
         text: "用于包装制品生产、分装及包装工序的设备。",
         icon: "package",
         tag: "包装与分装",
@@ -115,7 +157,7 @@ const zh: SiteContent = {
       {
         title: "食品生产",
         image: images.food,
-        imageAlt: "配有不锈钢罐体的食品加工装置示意图",
+        imageAlt: "配有不锈钢罐体的食品生产线",
         text: "用于原料加工和食品生产的解决方案。",
         icon: "wheat",
         tag: "加工与生产",
@@ -123,7 +165,7 @@ const zh: SiteContent = {
       {
         title: "建筑材料",
         image: images.materials,
-        imageAlt: "混凝土砌块生产设备示意图",
+        imageAlt: "混凝土砌块成型压机",
         text: "用于生产建筑材料及建筑制品的设备。",
         icon: "blocks",
         tag: "材料与制品",
@@ -131,7 +173,7 @@ const zh: SiteContent = {
       {
         title: "化工生产",
         image: images.chemical,
-        imageAlt: "密闭式工业混合装置示意图",
+        imageAlt: "配有搅拌器和管道的化工反应釜",
         text: "结合产品特点和工艺流程进行设备选型。",
         icon: "flask",
         tag: "混合与加工",
@@ -139,7 +181,7 @@ const zh: SiteContent = {
       {
         title: "其他领域",
         image: images.other,
-        imageAlt: "机器人自动化生产工位示意图",
+        imageAlt: "数控加工中心旁的工业机器人",
         text: "请告诉我们您想生产什么，我们一起确定设备的筛选条件。",
         icon: "settings",
         tag: "按需选型",
@@ -147,54 +189,168 @@ const zh: SiteContent = {
     ],
   },
   process: {
-    eyebrow: "合作流程",
-    title: "流程清晰，\n步步明确。",
-    stageLabel: "阶段",
-    items: [
+    "eyebrow": "企业全流程支持",
+    "title": "从构想到自有生产线",
+    "stageLabel": "阶段",
+    "items": [
       {
-        label: "沟通",
-        title: "沟通您的\n生产需求。",
-        text: "了解您计划生产的产品、对工艺的要求以及现有条件。",
-        detail: "首先讨论原料、产能和场地。如果您目前只有构想，也可以从构想开始。",
+        "label": "构想与市场",
+        "title": "分析您的构想\n与市场。",
+        "text": "明确您想生产什么、面向谁以及具备哪些条件。",
+        "detail": "我们讨论产品、原料、产能和场地。即使只有一个构想，也可以从这里开始。"
       },
       {
-        label: "选型",
-        title: "根据您的需求\n选择设备。",
-        text: "考察来自中国的设备方案，并对照您的生产需求进行比较。",
-        detail: "讨论技术参数和配置，为确认合适的方案做好准备。",
+        "label": "资金方案",
+        "title": "筛选合适的\n资金项目。",
+        "text": "了解哪些政府扶持措施可能适合您的项目。",
+        "detail": "协助编写商业计划书和申请材料。是否批准由项目主办方决定，不保证通过。"
       },
       {
-        label: "确认",
-        title: "确认方案\n及供货条件。",
-        text: "商讨技术参数、配置和条件，并在供货前落实各项约定。",
-        detail: "在安排设备供货前，进一步明确所选方案的参数。",
+        "label": "设备选型",
+        "title": "为您选型\n设备。",
+        "text": "根据生产需求，比较不同国家制造商的方案。",
+        "detail": "讨论技术参数、配置和自动化方案。"
       },
       {
-        label: "供货",
-        title: "安排设备\n运往哈萨克斯坦。",
-        text: "协商设备运往哈萨克斯坦的供货安排，并就项目事宜与您保持联系。",
-        detail: "方案确认后，根据每个项目的具体情况商定供货安排和条件。",
+        "label": "国际供货",
+        "title": "安排\n国际供货。",
+        "text": "商定设备运抵您现场的条件和流程。",
+        "detail": "每个项目单独确定周期和条款，并在供货前确认。"
       },
-    ],
+      {
+        "label": "安装与投产",
+        "title": "协助设备安装\n与投产。",
+        "text": "帮助您从设备到货走到生产线运转。",
+        "detail": "安装与调试的工作范围按项目另行商定。"
+      },
+      {
+        "label": "后续支持",
+        "title": "投产之后\n继续同行。",
+        "text": "讨论生产运行、改造升级和扩产问题。",
+        "detail": "当需要扩大规模时，我们协助规划下一阶段。"
+      }
+    ]
   },
-  grants: {
-    eyebrow: "发展机遇",
-    title: "宏大的计划，\n始于充分准备。",
-    text: "我们协助您为项目申请政府资助做好准备。欢迎一起探讨您的构想、基础资料以及可能的后续步骤。",
-    note: "参与条件因资助计划而异。是否给予支持由计划组织方决定，不保证申请获批。",
-    button: "咨询资助申请事宜",
+  expertise: {
+    "eyebrow": "专业能力",
+    "title": "不止设备，覆盖生产全流程",
+    "text": "我们专注于启动和发展生产型企业所需的各个领域。",
+    "teamBadge": "自有团队",
+    "teamItems": [
+      { "title": "土方工程", "text": "由自有土方工程专家为生产项目平整和准备场地。" },
+      { "title": "建筑施工", "text": "由自有团队建设并准备设备安装所需的设施。" }
+    ],
+    "items": [
+      {
+        "title": "自动化与技术改造",
+        "text": "寻找升级现有工艺、提高自动化水平的途径。"
+      },
+      {
+        "title": "技术咨询",
+        "text": "分析工艺技术、流程要求和未来生产线参数。"
+      }
+    ]
+  },
+  funding: {
+    "eyebrow": "政府企业扶持",
+    "title": "补贴、资助与优惠融资",
+    "text": "帮助企业了解扶持措施，并做好项目申报准备。",
+    "items": [
+      {
+        "title": "项目筛选",
+        "text": "根据您的项目筛选政府资金扶持计划。"
+      },
+      {
+        "title": "补贴与资助",
+        "text": "协助申请补贴和资助。"
+      },
+      {
+        "title": "优惠融资",
+        "text": "协助争取优惠融资。"
+      },
+      {
+        "title": "商业计划与投资项目",
+        "text": "编制商业计划书和投资项目方案。"
+      },
+      {
+        "title": "政策咨询",
+        "text": "提供政府扶持措施方面的咨询。"
+      },
+      {
+        "title": "申请辅导",
+        "text": "协助企业家提交申请。"
+      }
+    ],
+    "note": "参与条件因项目而异。是否给予支持由主办方决定，不保证通过。",
+    "button": "了解可申请的项目"
+  },
+  projects: {
+    eyebrow: "已实施项目",
+    title: "现场设备",
+    text: "我们参与过的真实设备项目，每个项目的详情可在咨询时介绍。",
+    industryLabel: "所属行业",
+    equipmentLabel: "设备",
+    items: [
+      { title: "桩生产", industry: "建筑、预制混凝土", equipment: "配有龙门机的桩成型生产线", image: images.projectPiles, imageAlt: "配有桩模具和龙门机的生产车间" },
+      { title: "混凝土搅拌站", industry: "建筑", equipment: "产能 120 m³/h 的混凝土搅拌站", image: images.projectConcrete, imageAlt: "施工现场带两个筒仓的混凝土搅拌站" },
+      { title: "桩钢筋笼", industry: "建筑、预制混凝土", equipment: "钢筋笼滚焊机", image: images.projectCages, imageAlt: "钢筋笼滚焊机特写" },
+    ],
+    button: "咨询您的项目",
+  },
+  trust: {
+    "eyebrow": "为何值得信赖",
+    "title": "用事实介绍公司",
+    "text": "本栏目用于展示经确认的公司数据。数字和名称将在核实后公布。",
+    "badge": "数据待补充",
+    "numbers": [
+      "已实施项目",
+      "年行业经验",
+      "供货国家",
+      "涉及行业"
+    ],
+    "blocks": [
+      {
+        "title": "供货地域",
+        "text": "设备的来源国家和交付国家。"
+      },
+      {
+        "title": "合作伙伴与制造商",
+        "text": "已确认合作关系的企业。"
+      },
+      {
+        "title": "客户",
+        "text": "同意公开名称的企业。"
+      },
+      {
+        "title": "专家团队",
+        "text": "团队成员及其职责与经验。"
+      }
+    ]
+  },
+  leads: {
+    eyebrow: "从哪里开始",
+    title: "选择您的需求",
+    items: [
+      { topic: "consultation" as Topic, title: "免费咨询", text: "沟通您的构想，建议从哪里着手。", button: "获取免费咨询" },
+      { topic: "launchCost" as Topic, title: "投产成本", text: "收集测算您生产项目所需的基础信息。", button: "测算投产成本" },
+      { topic: "equipment" as Topic, title: "设备", text: "根据您的产品选型工业设备。", button: "设备选型" },
+      { topic: "funding" as Topic, title: "资金支持", text: "介绍可申请的政府扶持项目。", button: "了解扶持项目" },
+      { topic: "investment" as Topic, title: "投资项目", text: "讨论项目、商业计划和后续步骤。", button: "洽谈项目" },
+    ],
+    whatsapp: "通过 WhatsApp 联系",
+    whatsappPending: "WhatsApp：号码待添加",
   },
   about: {
-    eyebrow: "关于公司",
-    title: "先了解需求，\n再提出方案。",
-    text: "我们围绕企业需求开展工作，帮助您了解各类设备方案，为您的生产作出有依据的决定。",
-    second: "我们重视清晰的约定、对细节的关注，以及每个阶段的坦诚沟通。",
-    image: images.about,
-    imageAlt: "工程师正在操作生产设备",
+    "eyebrow": "关于我们",
+    "title": "您发展生产的\n合作伙伴。",
+    "text": "我们从事工业设备的国际选型与供应，合作对象来自不同国家的制造商，并支持企业投产、技术改造和扩产。",
+    "second": "我们希望您得到的不只是一台设备，而是一条通向生产运转的清晰路径：包括技术、资金与支持。",
+    "image": images.about,
+    "imageAlt": "配有自动化生产线的现代化生产车间"
   },
   reviews: {
     eyebrow: "客户反馈",
-    title: "您的体验很重要。",
+    title: "客户评价",
     text: "本栏目用于分享合作感受。目前展示的是版式示例，您可以在本浏览器中添加自己的评价。",
     demoNote: "演示模式：评价仅保存在本浏览器中",
     seeds: [
@@ -279,7 +435,7 @@ const zh: SiteContent = {
       "咨询申请已在演示模式下生成。信息已通过校验，但并未发送：接收咨询申请的服务尚未接入。",
   },
   footer: {
-    description: "助力企业迈向下一步的生产设备。",
+    description: "生产项目的启动、改造与扩产：设备、技术与资金支持。",
     legal: "公司注册信息预留位置",
     copyright: "初步模板",
   },

@@ -119,6 +119,8 @@
 .dropdown-option .dropdown-name {
   flex: 1;
 }
+/* Выбранный язык выглядит одинаково в кнопке и в списке. */
+.dropdown-trigger .dropdown-mark,
 .dropdown-option[aria-selected="true"] .dropdown-mark {
   background: var(--accent);
   color: var(--on-accent);
