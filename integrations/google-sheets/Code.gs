@@ -6,7 +6,8 @@
  *   TELEGRAM_TOKEN     — токен бота от @BotFather (вписывается вручную);
  *   TELEGRAM_CHAT_IDS  — кому слать заявки; заполняется само, когда человек
  *                        открывает ссылку-приглашение бота и жмёт Start;
- *   SUBSCRIBE_CODE     — секрет ссылки-приглашения (создаётся сам).
+ *   SUBSCRIBE_CODE     — секрет ссылки-приглашения (создаётся сам);
+ *   STATS_KEY          — ключ доступа к странице /stats/ (придумывается вручную).
  * Без Telegram заявки всё равно сохраняются в таблицу.
  */
 
@@ -14,7 +15,16 @@
 const SPREADSHEET_ID = '';
 
 const SHEET_NAME = 'Заявки';
-const HEADERS = ['Дата', 'Статус', 'Тема', 'Имя', 'Контакт', 'Задача', 'Язык', 'Страница', 'Ответственный', 'Комментарий', 'ID'];
+const HEADERS = ['Дата', 'Статус', 'Тема', 'Имя', 'Контакт', 'Задача', 'Язык', 'Страница', 'Ответственный', 'Комментарий', 'ID', 'UTM источник', 'UTM канал', 'UTM кампания', 'Переход с', 'Устройство'];
+
+// Статистика посещений: простые события с сайта (без имён и контактов).
+const STATS_SHEET_NAME = 'Статистика';
+const STATS_HEADERS = ['Дата', 'Событие', 'Параметр', 'Посетитель', 'Язык', 'utm_source', 'utm_medium', 'Переход с', 'Устройство'];
+const EVENTS = ['page_view', 'contact_click', 'cta_click', 'language_change', 'form_start'];
+// Защита от флуда событиями: не больше стольких за 10 минут.
+const MAX_EVENTS_PER_10_MIN = 3000;
+// Сколько последних строк статистики читает отчёт.
+const STATS_MAX_ROWS = 50000;
 const STATUSES = ['Новая', 'В работе', 'КП отправлено', 'Сделка', 'Отказ'];
 const STATUS_COLORS = {
   'Новая': '#fde2cf',
@@ -37,6 +47,7 @@ const MAX_PER_10_MIN = 30;
 function doPost(e) {
   try {
     const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (data.type === 'event') return json(saveEvent(data));
     // Боты заполняют скрытое поле и отправляют форму мгновенно.
     // Им отвечаем «успешно», но ничего не сохраняем.
     if (data.website) return json({ ok: true });
@@ -49,6 +60,11 @@ function doPost(e) {
       task: clean(data.task, 3000),
       language: LANGUAGES[data.locale] || clean(data.locale, 10),
       page: clean(data.page, 300),
+      utmSource: clean(data.utm_source, 100),
+      utmMedium: clean(data.utm_medium, 100),
+      utmCampaign: clean(data.utm_campaign, 150),
+      referrer: clean(data.referrer, 300),
+      device: data.device === 'mobile' ? 'mobile' : data.device === 'desktop' ? 'desktop' : '',
     };
     if (!lead.name || !lead.contact || lead.task.length < 10) return json({ ok: false, error: 'invalid' });
     if (!underLimit()) return json({ ok: false, error: 'busy' });
@@ -60,6 +76,7 @@ function doPost(e) {
       getSheet().appendRow([
         new Date(), 'Новая', lead.topic, safe(lead.name), safe(lead.contact), safe(lead.task),
         lead.language, safe(lead.page), '', '', id,
+        safe(lead.utmSource), safe(lead.utmMedium), safe(lead.utmCampaign), safe(lead.referrer), lead.device,
       ]);
     } finally {
       lock.releaseLock();
@@ -86,8 +103,155 @@ function doPost(e) {
 }
 
 // Проверка в браузере: адрес веб-приложения должен ответить «ok».
-function doGet() {
-  return ContentService.createTextOutput('ok');
+// ?action=stats&key=...&days=30 — сводка для страницы /stats/ (нужен свойство STATS_KEY).
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  if (params.action !== 'stats') return ContentService.createTextOutput('ok');
+  try {
+    const key = PropertiesService.getScriptProperties().getProperty('STATS_KEY');
+    if (!key || params.key !== key) return json({ ok: false, error: 'forbidden' });
+    return json(buildStats(params.days));
+  } catch (error) {
+    console.error(error);
+    return json({ ok: false, error: 'server' });
+  }
+}
+
+// Одно событие статистики. Любые незнакомые названия отклоняются.
+function saveEvent(data) {
+  const event = String(data.event || '');
+  if (EVENTS.indexOf(event) === -1) return { ok: false, error: 'event' };
+  const cache = CacheService.getScriptCache();
+  const limitKey = 'events-' + Math.floor(Date.now() / 600000);
+  const count = Number(cache.get(limitKey) || 0);
+  if (count >= MAX_EVENTS_PER_10_MIN) return { ok: false, error: 'busy' };
+  cache.put(limitKey, String(count + 1), 700);
+
+  const device = data.device === 'mobile' ? 'mobile' : data.device === 'desktop' ? 'desktop' : '';
+  const row = [
+    new Date(), event, safe(clean(data.param, 40)), safe(clean(data.visitor, 64)), clean(data.lang, 5),
+    safe(clean(data.utm_source, 100)), safe(clean(data.utm_medium, 100)), safe(clean(data.referrer, 300)), device,
+  ];
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false, error: 'busy' };
+  try {
+    getStatsSheet().appendRow(row);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+function getStatsSheet() {
+  const book = getBook();
+  const existing = book.getSheetByName(STATS_SHEET_NAME);
+  if (existing) return existing;
+  const sheet = book.insertSheet(STATS_SHEET_NAME);
+  sheet.getRange(1, 1, 1, STATS_HEADERS.length).setValues([STATS_HEADERS])
+    .setFontWeight('bold').setBackground('#1f3b57').setFontColor('#ffffff');
+  sheet.setFrozenRows(1);
+  sheet.getRange('A2:A').setNumberFormat('dd.mm.yyyy hh:mm:ss');
+  return sheet;
+}
+
+function hostOf(url) {
+  const match = /^https?:\/\/([^\/?#]+)/i.exec(url || '');
+  return match ? match[1].replace(/^www\./, '') : '';
+}
+
+function bump(map, key, step) {
+  map[key] = (map[key] || 0) + (step || 1);
+}
+
+function topList(map, limit) {
+  return Object.keys(map)
+    .map(function (name) { return { name: name, count: map[name] }; })
+    .sort(function (a, b) { return b.count - a.count; })
+    .slice(0, limit || 50);
+}
+
+// Сводка за последние days дней для страницы /stats/.
+function buildStats(daysParam) {
+  const days = Math.min(Math.max(Number(daysParam) || 30, 1), 365);
+  const zone = Session.getScriptTimeZone();
+  const since = new Date();
+  since.setHours(0, 0, 0, 0);
+  since.setDate(since.getDate() - (days - 1));
+  const dayKey = function (date) { return Utilities.formatDate(date, zone, 'yyyy-MM-dd'); };
+
+  const daily = {};
+  for (let i = 0; i < days; i++) {
+    const date = new Date(since.getTime());
+    date.setDate(date.getDate() + i);
+    daily[dayKey(date)] = { views: 0, visitors: {}, leads: 0 };
+  }
+  const visitors = {};
+  const totals = { views: 0, visitors: 0, contacts: 0, formStarts: 0, leads: 0 };
+  const sources = {}, devices = {}, languages = {}, contacts = {}, cta = {}, langChange = {}, topics = {};
+
+  const stats = getStatsSheet();
+  const last = stats.getLastRow();
+  if (last > 1) {
+    const start = Math.max(2, last - STATS_MAX_ROWS + 1);
+    const rows = stats.getRange(start, 1, last - start + 1, STATS_HEADERS.length).getValues();
+    rows.forEach(function (row) {
+      const date = row[0];
+      if (!(date instanceof Date) || date < since) return;
+      const event = row[1], param = String(row[2] || ''), visitor = String(row[3] || '');
+      const day = daily[dayKey(date)];
+      if (!day) return;
+      if (event === 'page_view') {
+        totals.views++;
+        day.views++;
+        day.visitors[visitor] = true;
+        visitors[visitor] = true;
+        bump(languages, String(row[4] || '—'));
+        bump(devices, String(row[8] || '—'));
+        bump(sources, String(row[5] || hostOf(String(row[7] || '')) || 'Прямой заход'));
+      } else if (event === 'contact_click') {
+        totals.contacts++;
+        bump(contacts, param || '—');
+      } else if (event === 'form_start') {
+        totals.formStarts++;
+      } else if (event === 'cta_click') {
+        bump(cta, param || '—');
+      } else if (event === 'language_change') {
+        bump(langChange, param || '—');
+      }
+    });
+  }
+  totals.visitors = Object.keys(visitors).length;
+
+  const leads = getSheet();
+  const leadsLast = leads.getLastRow();
+  if (leadsLast > 1) {
+    leads.getRange(2, 1, leadsLast - 1, 3).getValues().forEach(function (row) {
+      const date = row[0];
+      if (!(date instanceof Date) || date < since) return;
+      const day = daily[dayKey(date)];
+      if (!day) return;
+      totals.leads++;
+      day.leads++;
+      bump(topics, String(row[2] || '—'));
+    });
+  }
+
+  return {
+    ok: true,
+    days: days,
+    generated: new Date().toISOString(),
+    totals: totals,
+    daily: Object.keys(daily).sort().map(function (key) {
+      return { day: key, views: daily[key].views, visitors: Object.keys(daily[key].visitors).length, leads: daily[key].leads };
+    }),
+    sources: topList(sources, 15),
+    devices: topList(devices),
+    languages: topList(languages),
+    contacts: topList(contacts),
+    cta: topList(cta),
+    langChange: topList(langChange),
+    topics: topList(topics),
+  };
 }
 
 /** Один раз после вставки кода: создаёт лист, статусы и оформление. */
