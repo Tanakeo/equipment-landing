@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { LocaleProvider } from "./i18n";
+import { initAnalytics } from "./analytics";
 import "./styles.css";
 import "./effects.css";
 import "./springy-input.css";
@@ -16,6 +17,7 @@ import "lenis/dist/lenis.css";
 import "./premium.css";
 import "./i18n/language-switcher.css";
 import "./i18n/language.css";
+initAnalytics();
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <LocaleProvider>
