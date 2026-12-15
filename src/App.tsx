@@ -27,6 +27,7 @@ import WeightWave from "./components/WeightWave";
 import ReviewDialog from "./components/ReviewDialog";
 import { getReviews } from "./services/reviews";
 import type { Review } from "./services/reviews";
+import { track } from "./analytics";
 import { inquiriesLive, submitInquiry } from "./services/inquiries";
 import type { Topic } from "./services/inquiries";
 import ThemeToggle from "./components/ThemeToggle";
@@ -66,6 +67,9 @@ type InquiryErrors = {
   task?: "taskError";
 };
 
+// Одно событие form_start за загрузку страницы.
+let formStarted = false;
+
 function InquiryForm({
   topic,
   onTopic,
@@ -80,6 +84,12 @@ function InquiryForm({
   const [status, setStatus] = useState<"prepared" | "failed" | null>(null);
   const failed = status === "failed";
   const feedback = useSubmissionFeedback();
+  // Первый фокус на поле формы за загрузку страницы (ловушка для ботов не в счёт).
+  function onFormFocus(e: React.FocusEvent<HTMLFormElement>) {
+    if (formStarted || (e.target as HTMLElement).getAttribute("name") === "website") return;
+    formStarted = true;
+    track("form_start");
+  }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (feedback.busy.current) return;
@@ -117,7 +127,7 @@ function InquiryForm({
     );
   }
   return (
-    <form className="inquiry-form" noValidate onSubmit={submit}>
+    <form className="inquiry-form" noValidate onSubmit={submit} onFocus={onFormFocus}>
       <div className="form-intro">
         <h3>{site.ui.inquiryTitle}</h3>
         <span>{site.ui.inquirySubtitle}</span>
@@ -398,6 +408,7 @@ export default function App() {
                 <div className="contact-list">
                   {[
                     {
+                      method: "phone",
                       icon: Phone,
                       label: site.ui.phoneLabel,
                       value: site.contacts.phone,
@@ -406,6 +417,7 @@ export default function App() {
                         : undefined,
                     },
                     {
+                      method: "whatsapp",
                       icon: MessageCircle,
                       label: "WhatsApp",
                       value: site.contacts.whatsapp,
@@ -414,6 +426,7 @@ export default function App() {
                         : undefined,
                     },
                     {
+                      method: "telegram",
                       icon: Send,
                       label: "Telegram",
                       value: site.contacts.telegram,
@@ -422,6 +435,7 @@ export default function App() {
                         : undefined,
                     },
                     {
+                      method: "email",
                       icon: Mail,
                       label: "Email",
                       value: site.contacts.email,
@@ -439,6 +453,7 @@ export default function App() {
                         {c.value ? (
                           <a
                             href={c.href}
+                            onClick={() => track("contact_click", c.method)}
                             {...(c.href?.startsWith("http")
                               ? { target: "_blank", rel: "noopener noreferrer" }
                               : {})}
