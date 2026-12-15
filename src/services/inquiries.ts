@@ -1,3 +1,5 @@
+import { getAttribution } from "../analytics/attribution";
+
 export type Topic =
   | "consultation"
   | "launchCost"
@@ -27,7 +29,12 @@ export async function submitInquiry(inquiry: Inquiry): Promise<{ mode: "demo" | 
   const response = await fetch(ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ ...inquiry, page: location.href }),
+    body: JSON.stringify({
+      ...inquiry,
+      ...getAttribution(),
+      lang: inquiry.locale,
+      page: location.href,
+    }),
     redirect: "follow",
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);

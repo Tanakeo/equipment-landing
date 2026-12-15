@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { track } from "../analytics";
 import { useSite } from "../i18n";
 import { contactDetails } from "../i18n/shared";
 import type { Topic } from "../services/inquiries";
@@ -41,6 +42,7 @@ export default function MobileCta({ onPick }: { onPick: (topic: Topic) => void }
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp"
+          onClick={() => track("contact_click", { method: "whatsapp", location: "mobile_bar" })}
         >
           <MessageCircle size={22} aria-hidden="true" />
         </a>

@@ -3,6 +3,7 @@ import {
   Handshake, HardHat, Info, Shovel, Landmark, MessageCircle, MessagesSquare,
   Percent, Search, Send, Users, Building2, Workflow,
 } from "lucide-react";
+import { track } from "../analytics";
 import { useSite } from "../i18n";
 import { contactDetails } from "../i18n/shared";
 import type { Topic } from "../services/inquiries";
@@ -183,7 +184,13 @@ export function Leads({ contactHref, onPick }: CtaProps) {
             const Icon = leadIcons[index] ?? Cog;
             return (
               <li key={item.topic}>
-                <a href={contactHref} onClick={() => onPick(item.topic)}>
+                <a
+                  href={contactHref}
+                  onClick={() => {
+                    track("cta_click", { topic: item.topic });
+                    onPick(item.topic);
+                  }}
+                >
                   <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
                   <strong>{item.title}</strong>
                   <span>{item.text}</span>
@@ -194,7 +201,10 @@ export function Leads({ contactHref, onPick }: CtaProps) {
           })}
           <li className="leads-whatsapp">
             {whatsapp ? (
-              <a href={`https://wa.me/${whatsapp}`}>
+              <a
+                href={`https://wa.me/${whatsapp}`}
+                onClick={() => track("contact_click", { method: "whatsapp", location: "leads" })}
+              >
                 <MessageCircle size={26} strokeWidth={1.5} aria-hidden="true" />
                 <strong>WhatsApp</strong>
                 <em>{leads.whatsapp}<ArrowUpRight size={16} aria-hidden="true" /></em>
