@@ -35,6 +35,7 @@ import EquipmentShowcase from "./components/EquipmentShowcase";
 import LoadingSuccessButton from "./components/LoadingSuccessButton";
 import FaqCarousel from "./components/FaqCarousel";
 import ProcessTabs from "./components/ProcessTabs";
+import { track } from "./analytics";
 import { useSubmissionFeedback } from "./hooks/useSubmissionFeedback";
 import { useTheme } from "./hooks/useTheme";
 import { startScrollMotion } from "./motion/scrollMotion";
@@ -109,11 +110,15 @@ function InquiryForm({
     }
     await feedback.run(
       () => submitInquiry({ topic, name, contact, task, locale, website, startedAt }),
-      () => {
+      (result) => {
+        if (result.mode === "sent") track("generate_lead", { topic, locale });
         setStatus("prepared");
         if (inquiriesLive) form.reset();
       },
-      () => setStatus("failed"),
+      () => {
+        track("form_error", { topic });
+        setStatus("failed");
+      },
     );
   }
   return (
@@ -398,6 +403,7 @@ export default function App() {
                 <div className="contact-list">
                   {[
                     {
+                      method: "phone",
                       icon: Phone,
                       label: site.ui.phoneLabel,
                       value: site.contacts.phone,
@@ -406,6 +412,7 @@ export default function App() {
                         : undefined,
                     },
                     {
+                      method: "whatsapp",
                       icon: MessageCircle,
                       label: "WhatsApp",
                       value: site.contacts.whatsapp,
@@ -414,6 +421,7 @@ export default function App() {
                         : undefined,
                     },
                     {
+                      method: "telegram",
                       icon: Send,
                       label: "Telegram",
                       value: site.contacts.telegram,
@@ -422,6 +430,7 @@ export default function App() {
                         : undefined,
                     },
                     {
+                      method: "email",
                       icon: Mail,
                       label: "Email",
                       value: site.contacts.email,
@@ -439,6 +448,7 @@ export default function App() {
                         {c.value ? (
                           <a
                             href={c.href}
+                            onClick={() => track("contact_click", { method: c.method, location: "contacts" })}
                             {...(c.href?.startsWith("http")
                               ? { target: "_blank", rel: "noopener noreferrer" }
                               : {})}

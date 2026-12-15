@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
+import { track } from "../analytics";
 import ru from "./locales/ru";
 import kk from "./locales/kk";
 import en from "./locales/en";
@@ -78,6 +79,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   }, [locale]);
   // Сохраняется только явный выбор, а не язык, определённый по браузеру.
   const setLocale = (next: Locale) => {
+    if (next !== locale) track("language_change", { from: locale, to: next });
     setState(next);
     try {
       localStorage.setItem(KEY, next);
