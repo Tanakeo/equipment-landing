@@ -170,14 +170,21 @@ function topList(map, limit) {
     .slice(0, limit || 50);
 }
 
+// Проверочные визиты (идентификатор начинается с этой строки) в отчёт не входят.
+const TEST_VISITOR_PREFIX = 'selftest';
+
 // Сводка за последние days дней для страницы /stats/.
+// Посетитель — это браузер: идентификатор случайный и хранится на его стороне.
 function buildStats(daysParam) {
   const days = Math.min(Math.max(Number(daysParam) || 30, 1), 365);
   const zone = Session.getScriptTimeZone();
   const since = new Date();
   since.setHours(0, 0, 0, 0);
   since.setDate(since.getDate() - (days - 1));
+  const prevSince = new Date(since.getTime());
+  prevSince.setDate(prevSince.getDate() - days);
   const dayKey = function (date) { return Utilities.formatDate(date, zone, 'yyyy-MM-dd'); };
+  const size = function (map) { return Object.keys(map).length; };
 
   const daily = {};
   for (let i = 0; i < days; i++) {
@@ -185,19 +192,34 @@ function buildStats(daysParam) {
     date.setDate(date.getDate() + i);
     daily[dayKey(date)] = { views: 0, visitors: {}, leads: 0 };
   }
-  const visitors = {};
-  const totals = { views: 0, visitors: 0, contacts: 0, formStarts: 0, leads: 0 };
-  const sources = {}, devices = {}, languages = {}, contacts = {}, cta = {}, langChange = {}, topics = {};
+
+  const visitors = {}, contactVisitors = {}, formVisitors = {};
+  const sourceOf = {}, deviceOf = {}, languageOf = {};
+  const contacts = {}, cta = {}, langChange = {}, topics = {};
+  const prevVisitors = {};
+  const totals = { views: 0, visitors: 0, contacts: 0, contactVisitors: 0, formVisitors: 0, leads: 0, trackedLeads: 0 };
+  const prev = { views: 0, visitors: 0, contacts: 0, leads: 0 };
+  let statsSince = null;
+  let truncated = false;
 
   const stats = getStatsSheet();
   const last = stats.getLastRow();
   if (last > 1) {
     const start = Math.max(2, last - STATS_MAX_ROWS + 1);
+    truncated = start > 2;
     const rows = stats.getRange(start, 1, last - start + 1, STATS_HEADERS.length).getValues();
     rows.forEach(function (row) {
       const date = row[0];
-      if (!(date instanceof Date) || date < since) return;
-      const event = row[1], param = String(row[2] || ''), visitor = String(row[3] || '');
+      const visitor = String(row[3] || '');
+      if (!(date instanceof Date) || visitor.indexOf(TEST_VISITOR_PREFIX) === 0) return;
+      if (!statsSince || date < statsSince) statsSince = date;
+      const event = row[1], param = String(row[2] || '');
+      if (date < since) {
+        if (date < prevSince) return;
+        if (event === 'page_view') { prev.views++; prevVisitors[visitor] = true; }
+        else if (event === 'contact_click') prev.contacts++;
+        return;
+      }
       const day = daily[dayKey(date)];
       if (!day) return;
       if (event === 'page_view') {
@@ -205,14 +227,18 @@ function buildStats(daysParam) {
         day.views++;
         day.visitors[visitor] = true;
         visitors[visitor] = true;
-        bump(languages, String(row[4] || '—'));
-        bump(devices, String(row[8] || '—'));
-        bump(sources, String(row[5] || hostOf(String(row[7] || '')) || 'Прямой заход'));
+        // Источник и устройство — по первому визиту посетителя за период.
+        if (!(visitor in sourceOf)) {
+          sourceOf[visitor] = String(row[5] || hostOf(String(row[7] || '')) || 'direct');
+          deviceOf[visitor] = String(row[8] || '—');
+          languageOf[visitor] = String(row[4] || '—');
+        }
       } else if (event === 'contact_click') {
         totals.contacts++;
+        contactVisitors[visitor] = true;
         bump(contacts, param || '—');
       } else if (event === 'form_start') {
-        totals.formStarts++;
+        formVisitors[visitor] = true;
       } else if (event === 'cta_click') {
         bump(cta, param || '—');
       } else if (event === 'language_change') {
@@ -220,33 +246,51 @@ function buildStats(daysParam) {
       }
     });
   }
-  totals.visitors = Object.keys(visitors).length;
+  totals.visitors = size(visitors);
+  totals.contactVisitors = size(contactVisitors);
+  totals.formVisitors = size(formVisitors);
+  prev.visitors = size(prevVisitors);
 
   const leads = getSheet();
   const leadsLast = leads.getLastRow();
   if (leadsLast > 1) {
     leads.getRange(2, 1, leadsLast - 1, 3).getValues().forEach(function (row) {
       const date = row[0];
-      if (!(date instanceof Date) || date < since) return;
+      if (!(date instanceof Date) || date < prevSince) return;
+      if (date < since) { prev.leads++; return; }
       const day = daily[dayKey(date)];
       if (!day) return;
       totals.leads++;
       day.leads++;
       bump(topics, String(row[2] || '—'));
+      // В конверсию идут только заявки, пришедшие после начала сбора статистики.
+      if (statsSince && date >= statsSince) totals.trackedLeads++;
     });
   }
 
+  const countValues = function (map) {
+    const result = {};
+    Object.keys(map).forEach(function (key) { bump(result, map[key]); });
+    return topList(result, 12);
+  };
+
   return {
     ok: true,
+    version: 2,
     days: days,
     generated: new Date().toISOString(),
+    statsSince: statsSince ? statsSince.toISOString() : null,
+    // Сравнивать честно можно, только если статистика шла весь прошлый период.
+    comparable: !!statsSince && statsSince <= prevSince,
+    truncated: truncated,
     totals: totals,
+    prev: prev,
     daily: Object.keys(daily).sort().map(function (key) {
-      return { day: key, views: daily[key].views, visitors: Object.keys(daily[key].visitors).length, leads: daily[key].leads };
+      return { day: key, views: daily[key].views, visitors: size(daily[key].visitors), leads: daily[key].leads };
     }),
-    sources: topList(sources, 15),
-    devices: topList(devices),
-    languages: topList(languages),
+    sources: countValues(sourceOf),
+    devices: countValues(deviceOf),
+    languages: countValues(languageOf),
     contacts: topList(contacts),
     cta: topList(cta),
     langChange: topList(langChange),
