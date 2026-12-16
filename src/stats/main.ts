@@ -22,6 +22,8 @@ type Stats = {
 const KEY_STORE = "stats-key";
 const THEME_STORE = "stats-theme";
 const PERIODS = [7, 30, 90];
+// Как часто открытая страница сама запрашивает свежие данные.
+const REFRESH_MS = 15000;
 const LABELS: Record<string, string> = {
   direct: "Прямой заход", whatsapp: "WhatsApp", telegram: "Telegram", phone: "Телефон", email: "Email",
   ru: "Русский", kk: "Қазақша", en: "English", zh: "中文", mobile: "Телефон", desktop: "Компьютер",
@@ -51,6 +53,9 @@ const shortDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString
 let period = 30;
 let data: Stats | null = null;
 let request = 0;
+let busy = false;
+let tableOpen = false;
+let shown = "";
 
 const app = document.getElementById("app")!;
 const error = el("p", { class: "error", role: "alert" });
@@ -95,26 +100,45 @@ function themeButton() {
   return button;
 }
 
-async function load() {
+function updatedText(stats: Stats) {
+  const time = new Date(stats.generated).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return `Обновлено ${time} · само каждые ${REFRESH_MS / 1000} секунд`;
+}
+
+const problemText = el("p", { class: "error", role: "alert" });
+
+// background — тихое обновление по таймеру: без затемнения и перерисовки, если ничего не изменилось.
+async function load(background = false) {
   const key = keyInput.value.trim();
-  if (!key) return;
+  if (!key || (background && busy)) return;
   const current = ++request;
+  busy = true;
   error.textContent = "";
-  report.classList.add("loading");
+  if (!background) report.classList.add("loading");
   try {
     if (!ENDPOINT) throw new Error("Сайт собран без адреса Google-скрипта (VITE_INQUIRY_ENDPOINT).");
     const url = `${ENDPOINT}?action=stats&days=${period}&key=${encodeURIComponent(key)}`;
-    const result = (await (await fetch(url)).json()) as Stats;
+    const result = (await (await fetch(url, { cache: "no-store" })).json()) as Stats;
     // Ответ на устаревший запрос (период уже переключили) не показываем.
     if (current !== request) return;
-    if (result.error === "forbidden") store(KEY_STORE, "");
+    if (result.error === "forbidden") {
+      // Ключ сменили: возвращаемся ко входу.
+      store(KEY_STORE, "");
+      report.hidden = true;
+      login.hidden = false;
+    }
     if (!result.ok) throw new Error(result.error === "forbidden" ? "Неверный ключ доступа." : "Скрипт не смог собрать статистику.");
     if (result.version !== 2) throw new Error("В Google-скрипте старая версия отчёта. Опубликуйте новую версию из репозитория.");
     data = result;
     store(KEY_STORE, key);
     login.hidden = true;
     report.hidden = false;
-    render();
+    problemText.remove();
+    const snapshot = JSON.stringify({ ...result, generated: "" });
+    const updated = report.querySelector(".updated");
+    if (background && snapshot === shown && updated) updated.textContent = updatedText(result);
+    else render();
+    shown = snapshot;
   } catch (problem) {
     if (current !== request) return;
     const message = problem instanceof SyntaxError || problem instanceof TypeError
@@ -123,9 +147,13 @@ async function load() {
     if (report.hidden) {
       login.hidden = false;
       error.textContent = message;
-    } else report.prepend(el("p", { class: "error", role: "alert" }, message));
+    } else {
+      problemText.textContent = message;
+      report.prepend(problemText);
+    }
   } finally {
     if (current === request) {
+      busy = false;
       report.classList.remove("loading");
       waiting.hidden = true;
     }
@@ -144,6 +172,9 @@ function header(stats: Stats) {
   const logout = el("button", { type: "button" }, "Выйти");
   logout.onclick = () => {
     store(KEY_STORE, "");
+    // Ответ уже отправленного запроса не должен вернуть отчёт на экран.
+    request++;
+    busy = false;
     keyInput.value = "";
     report.hidden = true;
     login.hidden = false;
@@ -153,7 +184,7 @@ function header(stats: Stats) {
       el("img", { src: "/favicon.svg", alt: "" }),
       el("div", {},
         el("h1", {}, "Статистика сайта"),
-        el("div", { class: "muted" }, `Обновлено ${new Date(stats.generated).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" })}`),
+        el("div", { class: "muted updated" }, updatedText(stats)),
       ),
     ),
     el("div", { class: "tools" }, segmented, refresh, themeButton(), logout),
@@ -290,10 +321,15 @@ function traffic(stats: Stats) {
     { key: "views", name: "Просмотры", color: "var(--series-2)" },
   ];
   const draw = () => chart(box, stats.daily, series, "line", 240);
+  const showTable = () => {
+    table.hidden = !tableOpen;
+    box.hidden = legend.hidden = tableOpen;
+    toggle.textContent = tableOpen ? "График" : "Таблица";
+  };
+  showTable();
   toggle.onclick = () => {
-    table.hidden = !table.hidden;
-    box.hidden = legend.hidden = !table.hidden;
-    toggle.textContent = table.hidden ? "Таблица" : "График";
+    tableOpen = !tableOpen;
+    showTable();
     draw();
   };
   const card = el("section", { class: "card" },
@@ -379,6 +415,13 @@ login.addEventListener("submit", (e) => {
   load();
 });
 keyInput.value = stored(KEY_STORE);
+// Обновляем, только пока вкладку видно, и сразу при возвращении на неё.
+const refreshVisible = () => {
+  if (!document.hidden && !report.hidden) load(true);
+};
+window.setInterval(refreshVisible, REFRESH_MS);
+document.addEventListener("visibilitychange", refreshVisible);
+
 if (keyInput.value) {
   // Уже входили: вместо формы входа показываем загрузку.
   login.hidden = true;
