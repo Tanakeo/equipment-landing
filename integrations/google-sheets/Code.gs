@@ -25,6 +25,9 @@ const EVENTS = ['page_view', 'contact_click', 'cta_click', 'language_change', 'f
 const MAX_EVENTS_PER_10_MIN = 3000;
 // Сколько последних строк статистики читает отчёт.
 const STATS_MAX_ROWS = 50000;
+const STATS_PAGE_URL = 'https://equipment-landing.pages.dev/stats/';
+// Утренняя сводка в Telegram уходит в этот час (по часовому поясу Алматы).
+const DIGEST_HOUR = 9;
 const STATUSES = ['Новая', 'В работе', 'КП отправлено', 'Сделка', 'Отказ'];
 const STATUS_COLORS = {
   'Новая': '#fde2cf',
@@ -347,6 +350,54 @@ function notify(lead, id) {
   });
 }
 
+function statsBlock(title, totals) {
+  return [
+    '<b>' + title + '</b>',
+    'Посетители: ' + totals.visitors,
+    'Просмотры: ' + totals.views,
+    'Клики по контактам: ' + totals.contacts,
+    'Заявки: ' + totals.leads,
+  ].join('\n');
+}
+
+const STATS_LINK = '<a href="' + STATS_PAGE_URL + '">Открыть отчёт</a>';
+
+// Ответ на команду /stats.
+function statsMessage() {
+  const today = buildStats(1);
+  return [
+    statsBlock('Сегодня', today.totals),
+    statsBlock('Вчера', today.prev),
+    statsBlock('За 7 дней, включая сегодня', buildStats(7).totals),
+    STATS_LINK,
+  ].join('\n\n');
+}
+
+/** Утренняя сводка всем получателям заявок. Запускается по таймеру, см. installStats. */
+function sendDailyStats() {
+  const chats = getChats();
+  if (!PropertiesService.getScriptProperties().getProperty('TELEGRAM_TOKEN') || !chats.length) return;
+  const text = [
+    statsBlock('Статистика сайта за вчера', buildStats(1).prev),
+    statsBlock('За 7 дней, включая сегодня', buildStats(7).totals),
+    STATS_LINK,
+  ].join('\n\n');
+  chats.forEach(function (chat) {
+    sendTelegram(chat, text);
+  });
+}
+
+/** Один раз из редактора: включает утреннюю сводку и, если нужно, самого бота. */
+function installStats() {
+  const handlers = ScriptApp.getProjectTriggers().map(function (trigger) {
+    if (trigger.getHandlerFunction() === 'sendDailyStats') ScriptApp.deleteTrigger(trigger);
+    return trigger.getHandlerFunction();
+  });
+  ScriptApp.newTrigger('sendDailyStats').timeBased().everyDays(1).atHour(DIGEST_HOUR).inTimezone('Asia/Almaty').create();
+  if (handlers.indexOf('pollTelegram') < 0) installTelegram();
+  console.log('Сводка включена: каждый день после ' + DIGEST_HOUR + ':00.');
+}
+
 /** Первый запуск: оформляет таблицу и включает бота. */
 function installAll() {
   setup();
@@ -396,6 +447,7 @@ function pollTelegram() {
   if (!props.getProperty('TELEGRAM_TOKEN')) return;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
+  const statsChats = [];
   try {
     const offset = Number(props.getProperty('TELEGRAM_OFFSET') || 0);
     const updates = telegram('getUpdates', { offset: offset, timeout: 0, allowed_updates: ['message'] }).result || [];
@@ -403,10 +455,18 @@ function pollTelegram() {
       props.setProperty('TELEGRAM_OFFSET', String(update.update_id + 1));
       const message = update.message;
       if (!message || !message.text || !message.chat) return;
-      handleCommand(String(message.chat.id), message.text.trim(), message.chat.type);
+      const chat = String(message.chat.id);
+      if (handleCommand(chat, message.text.trim(), message.chat.type) === 'stats') statsChats.push(chat);
     });
   } finally {
     lock.releaseLock();
+  }
+  // Статистика считается уже без блокировки, чтобы не задерживать запись событий.
+  if (statsChats.length) {
+    const text = statsMessage();
+    statsChats.forEach(function (chat) {
+      sendTelegram(chat, text);
+    });
   }
 }
 
@@ -417,13 +477,16 @@ function handleCommand(chat, text, type) {
   // Пока получателей нет, первый написавший /start в личке становится владельцем.
   if (command === '/start' && !getChats().length && type === 'private') {
     setChats([chat]);
-    sendTelegram(chat, 'Готово! Сюда будут приходить заявки с сайта.\nОтключить: /stop\n\nСсылка, чтобы подключить заказчика или менеджера:\n' + inviteLink());
+    sendTelegram(chat, 'Готово! Сюда будут приходить заявки с сайта.\nСтатистика: /stats\nОтключить: /stop\n\nСсылка, чтобы подключить заказчика или менеджера:\n' + inviteLink());
   } else if (command === '/start' && parts[1] === code) {
     setChats(getChats().concat(getChats().indexOf(chat) < 0 ? [chat] : []));
-    sendTelegram(chat, 'Готово! Сюда будут приходить заявки с сайта.\nОтключить: /stop');
+    sendTelegram(chat, 'Готово! Сюда будут приходить заявки с сайта.\nСтатистика: /stats\nОтключить: /stop');
   } else if (command === '/stop') {
     setChats(getChats().filter(function (id) { return id !== chat; }));
     sendTelegram(chat, 'Заявки сюда больше не приходят.');
+  } else if (command === '/stats' && getChats().indexOf(chat) >= 0) {
+    // Цифры видят только подключённые получатели заявок.
+    return 'stats';
   } else if (command === '/start' || command === '/help') {
     sendTelegram(chat, 'Это бот для заявок с сайта. Чтобы получать их, откройте ссылку-приглашение от администратора.');
   }
