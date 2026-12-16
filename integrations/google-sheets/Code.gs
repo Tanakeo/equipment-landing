@@ -402,6 +402,17 @@ function installStats() {
   console.log('Сводка включена: каждый день после ' + DIGEST_HOUR + ':00.');
 }
 
+/** Кнопка «Меню» в чате с ботом. Достаточно запустить один раз. */
+function installMenu() {
+  const result = telegram('setMyCommands', {
+    commands: [
+      { command: 'stats', description: 'Статистика сайта' },
+      { command: 'stop', description: 'Отключить уведомления' },
+    ],
+  });
+  console.log(result.ok ? 'Меню бота обновлено.' : 'Меню не обновлено: ' + JSON.stringify(result));
+}
+
 /** Первый запуск: оформляет таблицу и включает бота. */
 function installAll() {
   setup();
@@ -419,6 +430,7 @@ function installTelegram() {
   if (!token) throw new Error('Сначала добавьте свойство TELEGRAM_TOKEN');
   subscribeCode();
   telegram('deleteWebhook', {});
+  installMenu();
   ScriptApp.getProjectTriggers().forEach(function (trigger) {
     if (trigger.getHandlerFunction() === 'pollTelegram') ScriptApp.deleteTrigger(trigger);
   });
