@@ -487,7 +487,7 @@ function handleCommand(chat, text, type) {
   } else if (command === '/stats' && getChats().indexOf(chat) >= 0) {
     // Цифры видят только подключённые получатели заявок.
     return 'stats';
-  } else if (command === '/start' || command === '/help') {
+  } else if (command === '/start' || command === '/help' || command === '/stats') {
     sendTelegram(chat, 'Это бот для заявок с сайта. Чтобы получать их, откройте ссылку-приглашение от администратора.');
   }
 }
