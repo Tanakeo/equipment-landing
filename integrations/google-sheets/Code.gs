@@ -22,9 +22,11 @@ const STATS_SHEET_NAME = 'Статистика';
 const STATS_HEADERS = ['Дата', 'Событие', 'Параметр', 'Посетитель', 'Язык', 'utm_source', 'utm_medium', 'Переход с', 'Устройство'];
 const EVENTS = ['page_view', 'contact_click', 'cta_click', 'language_change', 'form_start'];
 // Защита от флуда событиями: не больше стольких за 10 минут.
-const MAX_EVENTS_PER_10_MIN = 3000;
+const MAX_EVENTS_PER_10_MIN = 600;
 // Сколько последних строк статистики читает отчёт.
 const STATS_MAX_ROWS = 50000;
+// Статистика лежит в одной таблице с заявками: переполнить её накруткой нельзя.
+const STATS_HARD_LIMIT = 200000;
 const STATS_PAGE_URL = 'https://equipment-landing.pages.dev/stats/';
 // Утренняя сводка в Telegram уходит в этот час (по часовому поясу Алматы).
 const DIGEST_HOUR = 9;
@@ -57,11 +59,11 @@ function doPost(e) {
     if (Date.now() - Number(data.startedAt || 0) < 3000) return json({ ok: true });
 
     const lead = {
-      topic: TOPICS[data.topic] || 'Другое',
+      topic: TOPICS.hasOwnProperty(data.topic) ? TOPICS[data.topic] : 'Другое',
       name: clean(data.name, 80),
       contact: clean(data.contact, 150),
       task: clean(data.task, 3000),
-      language: LANGUAGES[data.locale] || clean(data.locale, 10),
+      language: LANGUAGES.hasOwnProperty(data.locale) ? LANGUAGES[data.locale] : clean(data.locale, 10),
       page: clean(data.page, 300),
       utmSource: clean(data.utm_source, 100),
       utmMedium: clean(data.utm_medium, 100),
@@ -78,7 +80,7 @@ function doPost(e) {
     try {
       getSheet().appendRow([
         new Date(), 'Новая', lead.topic, safe(lead.name), safe(lead.contact), safe(lead.task),
-        lead.language, safe(lead.page), '', '', id,
+        safe(lead.language), safe(lead.page), '', '', id,
         safe(lead.utmSource), safe(lead.utmMedium), safe(lead.utmCampaign), safe(lead.referrer), lead.device,
       ]);
     } finally {
@@ -132,13 +134,15 @@ function saveEvent(data) {
 
   const device = data.device === 'mobile' ? 'mobile' : data.device === 'desktop' ? 'desktop' : '';
   const row = [
-    new Date(), event, safe(clean(data.param, 40)), safe(clean(data.visitor, 64)), clean(data.lang, 5),
+    new Date(), event, safe(clean(data.param, 40)), safe(clean(data.visitor, 64)), safe(clean(data.lang, 5)),
     safe(clean(data.utm_source, 100)), safe(clean(data.utm_medium, 100)), safe(clean(data.referrer, 300)), device,
   ];
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return { ok: false, error: 'busy' };
   try {
-    getStatsSheet().appendRow(row);
+    const sheet = getStatsSheet();
+    if (sheet.getLastRow() >= STATS_HARD_LIMIT) return { ok: false, error: 'full' };
+    sheet.appendRow(row);
   } finally {
     lock.releaseLock();
   }
@@ -456,7 +460,7 @@ function pollTelegram() {
       const message = update.message;
       if (!message || !message.text || !message.chat) return;
       const chat = String(message.chat.id);
-      if (handleCommand(chat, message.text.trim(), message.chat.type) === 'stats') statsChats.push(chat);
+      if (handleCommand(chat, message.text.trim()) === 'stats') statsChats.push(chat);
     });
   } finally {
     lock.releaseLock();
@@ -470,15 +474,12 @@ function pollTelegram() {
   }
 }
 
-function handleCommand(chat, text, type) {
+function handleCommand(chat, text) {
   const code = subscribeCode();
   const parts = text.split(/\s+/);
   const command = parts[0].replace(/@.*$/, '').toLowerCase();
-  // Пока получателей нет, первый написавший /start в личке становится владельцем.
-  if (command === '/start' && !getChats().length && type === 'private') {
-    setChats([chat]);
-    sendTelegram(chat, 'Готово! Сюда будут приходить заявки с сайта.\nСтатистика: /stats\nОтключить: /stop\n\nСсылка, чтобы подключить заказчика или менеджера:\n' + inviteLink());
-  } else if (command === '/start' && parts[1] === code) {
+  // Получателем становится только тот, кто открыл ссылку-приглашение с секретным кодом.
+  if (command === '/start' && parts[1] === code) {
     setChats(getChats().concat(getChats().indexOf(chat) < 0 ? [chat] : []));
     sendTelegram(chat, 'Готово! Сюда будут приходить заявки с сайта.\nСтатистика: /stats\nОтключить: /stop');
   } else if (command === '/stop') {
