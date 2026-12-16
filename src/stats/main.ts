@@ -20,6 +20,7 @@ type Stats = {
 };
 
 const KEY_STORE = "stats-key";
+const THEME_STORE = "stats-theme";
 const PERIODS = [7, 30, 90];
 const LABELS: Record<string, string> = {
   direct: "Прямой заход", whatsapp: "WhatsApp", telegram: "Telegram", phone: "Телефон", email: "Email",
@@ -61,13 +62,37 @@ const login = el("form", { class: "card login" },
   error,
 );
 const report = el("main", { class: "wrap", hidden: "" });
-app.append(login, report);
+const waiting = el("p", { class: "waiting muted", role: "status", hidden: "" }, "Загружаем статистику…");
+app.append(login, waiting, report);
 
-function saveKey(value: string) {
+// Ключ и тема запоминаются в браузере; ключ стирает кнопка «Выйти».
+function store(name: string, value: string) {
   try {
-    if (value) sessionStorage.setItem(KEY_STORE, value);
-    else sessionStorage.removeItem(KEY_STORE);
+    if (value) localStorage.setItem(name, value);
+    else localStorage.removeItem(name);
   } catch {}
+}
+function stored(name: string) {
+  try {
+    return localStorage.getItem(name) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+// Без сохранённого выбора тема берётся из настроек системы.
+const root = document.documentElement;
+root.dataset.theme = stored(THEME_STORE) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function themeButton() {
+  const button = el("button", { type: "button" });
+  const label = () => { button.textContent = root.dataset.theme === "dark" ? "Светлая тема" : "Тёмная тема"; };
+  button.onclick = () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    store(THEME_STORE, root.dataset.theme);
+    label();
+  };
+  label();
+  return button;
 }
 
 async function load() {
@@ -82,10 +107,11 @@ async function load() {
     const result = (await (await fetch(url)).json()) as Stats;
     // Ответ на устаревший запрос (период уже переключили) не показываем.
     if (current !== request) return;
+    if (result.error === "forbidden") store(KEY_STORE, "");
     if (!result.ok) throw new Error(result.error === "forbidden" ? "Неверный ключ доступа." : "Скрипт не смог собрать статистику.");
     if (result.version !== 2) throw new Error("В Google-скрипте старая версия отчёта. Опубликуйте новую версию из репозитория.");
     data = result;
-    saveKey(key);
+    store(KEY_STORE, key);
     login.hidden = true;
     report.hidden = false;
     render();
@@ -94,10 +120,15 @@ async function load() {
     const message = problem instanceof SyntaxError || problem instanceof TypeError
       ? "Нет ответа от скрипта. Проверьте интернет и повторите."
       : (problem as Error).message;
-    if (report.hidden) error.textContent = message;
-    else report.prepend(el("p", { class: "error", role: "alert" }, message));
+    if (report.hidden) {
+      login.hidden = false;
+      error.textContent = message;
+    } else report.prepend(el("p", { class: "error", role: "alert" }, message));
   } finally {
-    if (current === request) report.classList.remove("loading");
+    if (current === request) {
+      report.classList.remove("loading");
+      waiting.hidden = true;
+    }
   }
 }
 
@@ -112,7 +143,7 @@ function header(stats: Stats) {
   refresh.onclick = () => load();
   const logout = el("button", { type: "button" }, "Выйти");
   logout.onclick = () => {
-    saveKey("");
+    store(KEY_STORE, "");
     keyInput.value = "";
     report.hidden = true;
     login.hidden = false;
@@ -125,7 +156,7 @@ function header(stats: Stats) {
         el("div", { class: "muted" }, `Обновлено ${new Date(stats.generated).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" })}`),
       ),
     ),
-    el("div", { class: "tools" }, segmented, refresh, logout),
+    el("div", { class: "tools" }, segmented, refresh, themeButton(), logout),
   );
 }
 
@@ -347,7 +378,10 @@ login.addEventListener("submit", (e) => {
   e.preventDefault();
   load();
 });
-try {
-  keyInput.value = sessionStorage.getItem(KEY_STORE) ?? "";
-} catch {}
-load();
+keyInput.value = stored(KEY_STORE);
+if (keyInput.value) {
+  // Уже входили: вместо формы входа показываем загрузку.
+  login.hidden = true;
+  waiting.hidden = false;
+  load();
+}
